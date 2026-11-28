@@ -12,34 +12,45 @@
 TransactionWidget::TransactionWidget(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::TransactionWidget)
-{
-    ui->setupUi(this);
+  {
+      ui->setupUi(this);
 
-    ui->tableWidgetGestion->verticalHeader()->setDefaultSectionSize(34);
-    ui->tableWidgetGestion->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
-    ui->tableWidgetGestion->setSelectionBehavior(QAbstractItemView::SelectRows);
-    ui->tableWidgetGestion->setSelectionMode(QAbstractItemView::SingleSelection);
-    ui->tableWidgetGestion->setEditTriggers(QAbstractItemView::NoEditTriggers);
+      auto *header = ui->tableWidgetGestion->horizontalHeader();
+      header->setSectionResizeMode(QHeaderView::Interactive);
+      header->setSectionResizeMode(3, QHeaderView::Stretch); // 3 = colonne "Description" qui absorbe l'espace libre
 
-    ui->dateDebut->setCalendarPopup(true);
-    ui->dateFin->setCalendarPopup(true);
-    ui->dateDebut->setDate(QDate::currentDate().addMonths(-1));
-    ui->dateFin->setDate(QDate::currentDate());
+      // Largeurs confortables pour les autres colonnes (0: Type, 1: Compte, 2: Catégorie, 4: Montant, 5: Date, 6: Modifier, 7: Supprimer)
+      ui->tableWidgetGestion->setColumnWidth(0, 95);
+      ui->tableWidgetGestion->setColumnWidth(1, 130);
+      ui->tableWidgetGestion->setColumnWidth(2, 130);
+      ui->tableWidgetGestion->setColumnWidth(4, 100);
+      ui->tableWidgetGestion->setColumnWidth(5, 105);
+      ui->tableWidgetGestion->setColumnWidth(6, 80);
+      ui->tableWidgetGestion->setColumnWidth(7, 85);
 
-    connect(ui->BtnAjouterTransaction, &QPushButton::clicked, this, &TransactionWidget::onAjouterTransaction);
-    connect(ui->BtnReset, &QPushButton::clicked, this, &TransactionWidget::onReinitialiserFiltres);
+      ui->tableWidgetGestion->verticalHeader()->setDefaultSectionSize(34);
+      ui->tableWidgetGestion->setSelectionBehavior(QAbstractItemView::SelectRows);
+      ui->tableWidgetGestion->setSelectionMode(QAbstractItemView::SingleSelection);
+      ui->tableWidgetGestion->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
-    connect(ui->lineRecherche, &QLineEdit::textChanged, this, &TransactionWidget::rafraichirTransactions);
-    connect(ui->comboFiltreType, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, &TransactionWidget::rafraichirTransactions);
-    connect(ui->comboFiltreCompte, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, &TransactionWidget::rafraichirTransactions);
-    connect(ui->comboFilreCategorie, QOverload<int>::of(&QComboBox::currentIndexChanged),
-            this, &TransactionWidget::rafraichirTransactions);
-    connect(ui->dateDebut, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
-    connect(ui->dateFin, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
-}
+      ui->dateDebut->setCalendarPopup(true);
+      ui->dateFin->setCalendarPopup(true);
+      ui->dateDebut->setDate(QDate::currentDate().addMonths(-1));
+      ui->dateFin->setDate(QDate::currentDate());
 
+      connect(ui->BtnAjouterTransaction, &QPushButton::clicked, this, &TransactionWidget::onAjouterTransaction);
+      connect(ui->BtnReset, &QPushButton::clicked, this, &TransactionWidget::onReinitialiserFiltres);
+
+      connect(ui->lineRecherche, &QLineEdit::textChanged, this, &TransactionWidget::rafraichirTransactions);
+      connect(ui->comboFiltreType, QOverload<int>::of(&QComboBox::currentIndexChanged),
+              this, &TransactionWidget::rafraichirTransactions);
+      connect(ui->comboFiltreCompte, QOverload<int>::of(&QComboBox::currentIndexChanged),
+              this, &TransactionWidget::rafraichirTransactions);
+      connect(ui->comboFilreCategorie, QOverload<int>::of(&QComboBox::currentIndexChanged),
+              this, &TransactionWidget::rafraichirTransactions);
+      connect(ui->dateDebut, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
+      connect(ui->dateFin, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
+  }
 TransactionWidget::~TransactionWidget()
 {
     delete ui;
