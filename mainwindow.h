@@ -21,6 +21,9 @@ public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
 
+private slots:
+    void reinitialiserBase();
+
 private:
     Ui::MainWindow *ui;
     QTabWidget *m_onglets = nullptr;
@@ -31,6 +34,8 @@ private:
 
     CompteWidget *m_compteWidget = nullptr;
     TransactionWidget *m_transactionWidget = nullptr;
+
+
 };
 
 #endif // MAINWINDOW_H

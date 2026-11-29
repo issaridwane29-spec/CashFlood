@@ -32,8 +32,6 @@ public:
     QList<Operation> filtrerOperations(const QList<Operation> &operations,
                                        const FiltreTransaction &filtre) const;
 
-    double calculerSoldeCompte(const Compte &compte,
-                              const QList<Operation> &operations) const;
 };
 
 #endif // COMPTEOPERATIONSERVICE_H

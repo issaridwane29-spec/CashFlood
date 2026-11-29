@@ -208,7 +208,7 @@
            </font>
           </property>
           <property name="text">
-           <string>♻️  Rénitialiser</string>
+           <string>♻️  Réinitialiser les filtres</string>
           </property>
          </widget>
         </item>

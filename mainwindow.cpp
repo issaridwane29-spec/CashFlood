@@ -1,6 +1,10 @@
+#include "databasemanager.h"
 #include "mainwindow.h"
 #include "ui_mainwindow.h"
 #include <QVBoxLayout>
+#include<QMenuBar>
+#include<QAction>
+#include<QMessageBox>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -35,7 +39,30 @@ MainWindow::MainWindow(QWidget *parent)
     m_onglets->addTab(m_transactionWidget, "Transactions");
 
     layoutCentral->addWidget(m_onglets);
+
+    QMenu *menuOutils = menuBar()->addMenu("Outils");
+    QAction *actionReset = menuOutils->addAction("Réinitialiser la base...");
+    connect(actionReset, &QAction::triggered, this, &MainWindow::reinitialiserBase);
 }
+
+    void MainWindow::reinitialiserBase() {
+        auto reponse = QMessageBox::question(this, "Réinitialiser la base",
+            "Toutes les données (comptes, catégories, opérations, budgets) "
+            "seront définitivement supprimées.\n\nContinuer ?",
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (reponse != QMessageBox::Yes)
+            return;
+
+        DatabaseManager gestionnaire;
+        if (!gestionnaire.reinitialiser()) {
+            QMessageBox::critical(this, "Erreur", gestionnaire.derniereErreur());
+            return;
+        }
+
+        m_compteWidget->rafraichirComptes();
+        m_transactionWidget->rafraichirTransactions();
+        QMessageBox::information(this, "Réinitialisation", "La base a été réinitialisée.");
+    }
 
 MainWindow::~MainWindow()
 {

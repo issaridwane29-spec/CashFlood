@@ -55,19 +55,4 @@ QList<Operation> CompteOperationService::filtrerOperations(const QList<Operation
     return resultat;
 }
 
-double CompteOperationService::calculerSoldeCompte(const Compte &compte, const QList<Operation> &operations) const
-{
-    double solde = compte.soldeInitial();
-    for (const Operation &op : operations) {
-        if (op.idCompte() != compte.id()) {
-            continue;
-        }
-        const QString typeNorm = op.type().trimmed().toLower();
-        if (typeNorm == "revenu") {
-            solde += op.montant();
-        } else if (typeNorm == "depense") {
-            solde -= op.montant();
-        }
-    }
-    return solde;
-}
+

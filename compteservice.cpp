@@ -15,26 +15,14 @@ double CompteService::calculerSoldeActuel(const Compte &compte) const
 {
     m_derniereErreur.clear();
 
-    OperationDao operationDao;
-    const QList<Operation> operations = operationDao.lister();
-    if (!operationDao.derniereErreur().isEmpty()) {
-        m_derniereErreur = operationDao.derniereErreur();
+    CompteDao dao;
+    bool ok = false;
+    const double solde = dao.solde(compte.id(), &ok);
+    if (!ok) {
+        m_derniereErreur = dao.derniereErreur();
         return compte.soldeInitial();
     }
-
-    double mouvementNet = 0.0;
-    for (const Operation &op : operations) {
-        if (op.idCompte() == compte.id()) {
-            const QString typeNorm = op.type().trimmed().toLower();
-            if (typeNorm == "revenu") {
-                mouvementNet += op.montant();
-            } else if (typeNorm == "depense") {
-                mouvementNet -= op.montant();
-            }
-        }
-    }
-
-    return compte.soldeInitial() + mouvementNet;
+    return solde;
 }
 
 double CompteService::calculerSoldeTotal(const QList<Compte> &comptes) const
