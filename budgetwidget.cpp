@@ -1,6 +1,7 @@
 #include "budgetwidget.h"
 #include "ui_budgetwidget.h"
 #include "budgetdialog.h"
+#include "validateur.h"
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QProgressBar>
@@ -189,6 +190,13 @@ void BudgetWidget::onNouveauBudget()
 
     if (dialog.exec() == QDialog::Accepted) {
         Budget nouveau = dialog.budgetResultat();
+
+        const QString erreur = Validateur::validerBudget(nouveau);
+        if (!erreur.isEmpty()) {
+            QMessageBox::warning(this, "Validation", erreur);
+            return;
+        }
+
         if (m_budgetDao->inserer(nouveau)) {
             rafraichirBudgets();
             emit budgetsModifies();
@@ -223,6 +231,13 @@ void BudgetWidget::onModifierBudget()
 
     if (dialog.exec() == QDialog::Accepted) {
         Budget modifie = dialog.budgetResultat();
+
+        const QString erreur = Validateur::validerBudget(modifie);
+        if (!erreur.isEmpty()) {
+            QMessageBox::warning(this, "Validation", erreur);
+            return;
+        }
+
         if (m_budgetDao->modifier(modifie)) {
             rafraichirBudgets();
             emit budgetsModifies();

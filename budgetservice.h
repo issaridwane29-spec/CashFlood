@@ -1,44 +1,62 @@
 #ifndef BUDGETSERVICE_H
 #define BUDGETSERVICE_H
 
-#include <QList>
 #include <QString>
+#include <QList>
 #include "budget.h"
+#include "budgetdao.h"
+#include "operationdao.h"
+
+/*--------------------------------------------------------------
+  Structures retournées par le service
+  --------------------------------------------------------------*/
+struct SuiviBudget {
+    double depense;
+    double reste;
+    bool   depasse;
+    double pourcentage;
+};
 
 struct DepenseCategorie {
-    int idCategorie;
+    int    idCategorie;
     QString nomCategorie;
     QString couleur;
     double totalDepense;
 };
 
-struct SuiviBudget {
-    double depense = 0.0;
-    double pourcentage = 0.0;
-    double reste = 0.0;
-    bool depasse = false;
-};
-
+/*--------------------------------------------------------------
+  Classe principale
+  --------------------------------------------------------------*/
 class BudgetService
 {
 public:
     explicit BudgetService(const QString &connectionName = QString());
 
-    double calculerDepenseActuelle(const Budget &budget) const;
-    double calculerPourcentage(const Budget &budget) const;
-    double calculerResteDisponible(const Budget &budget) const;
-    bool estDepasse(const Budget &budget) const;
+    /*--- API existante ---------------------------------------------------*/
+    QString conditionPeriodeSql(const QString &periode) const;
+    double  calculerDepenseActuelle(const Budget &budget) const;
     SuiviBudget calculerSuivi(const Budget &budget) const;
-
-    QList<DepenseCategorie> depensesParCategorie(const QString &periode = "mensuel") const;
-
+    double  calculerPourcentage(const Budget &budget) const;
+    double  calculerResteDisponible(const Budget &budget) const;
+    bool    estDepasse(const Budget &budget) const;
+    QList<DepenseCategorie> depensesParCategorie(const QString &periode) const;
     QString derniereErreur() const;
 
-private:
-    QString conditionPeriodeSql(const QString &periode) const;
+    /*--- API ajoutée (utilisée par l’UI) -----------------------------------*/
+    /// Renvoie le plafond du budget identifié par *budgetId*.
+    double plafondBudget(int budgetId) const;
 
-    QString m_connectionName;
-    mutable QString m_derniereErreur;
+    /// Retourne true si les dépenses dépassent le plafond.
+    /// Si *excess* n’est pas nullptr, la différence (total‑plafond) y est stockée.
+    bool isOverLimit(int budgetId, double *excess = nullptr) const;
+
+private:
+    /*--- méthodes d’aide (non exposées) ----------------------------------*/
+    bool fetchBudget(int id, Budget &outBudget) const;   // uniquement interne
+
+    /*--- membres ----------------------------------------------------------*/
+    QString m_connectionName;          // nom de la connexion SQLite (ou vide)
+    mutable QString m_derniereErreur; // texte d’erreur mis à jour dans les const
 };
 
 #endif // BUDGETSERVICE_H

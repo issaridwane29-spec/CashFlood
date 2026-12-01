@@ -1,5 +1,6 @@
 #include "categoriewidget.h"
 #include "ui_categoriewidget.h"
+#include "validateur.h"
 #include <QColor>
 #include <QColorDialog>
 #include <QHeaderView>
@@ -119,12 +120,14 @@ void CategorieWidget::onAjouterCategorie()
     }
 
     const QString nom = ui->champNom->text().trimmed();
-    if (nom.isEmpty()) {
-        QMessageBox::warning(this, "Champ requis", "Veuillez saisir un nom de catégorie.");
+    Categorie cat(0, nom, m_couleurSelectionnee);
+
+    const QString erreur = Validateur::validerCategorie(cat);
+    if (!erreur.isEmpty()) {
+        QMessageBox::warning(this, "Validation", erreur);
         return;
     }
 
-    Categorie cat(0, nom, m_couleurSelectionnee);
     if (m_categorieDao->inserer(cat)) {
         rafraichirCategories();
         onReinitialiser();
@@ -149,12 +152,14 @@ void CategorieWidget::onModifierCategorie()
     }
 
     const QString nom = ui->champNom->text().trimmed();
-    if (nom.isEmpty()) {
-        QMessageBox::warning(this, "Champ requis", "Le nom de la catégorie ne peut pas être vide.");
+    Categorie cat(id, nom, m_couleurSelectionnee);
+
+    const QString erreur = Validateur::validerCategorie(cat);
+    if (!erreur.isEmpty()) {
+        QMessageBox::warning(this, "Validation", erreur);
         return;
     }
 
-    Categorie cat(id, nom, m_couleurSelectionnee);
     if (m_categorieDao->modifier(cat)) {
         rafraichirCategories();
         emit categoriesModifiees();

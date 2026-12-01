@@ -2,7 +2,9 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QTabWidget>
+#include "budgetdao.h"
+#include "budgetwidget.h"
+#include "categoriewidget.h"
 #include "comptedao.h"
 #include "operationdao.h"
 #include "categoriedao.h"
@@ -27,10 +29,14 @@ private:
 
     CompteDao m_compteDao;
     OperationDao m_operationDao;
+    BudgetDao m_budgetDao;
     CategorieDao m_categorieDao;
-
-    CompteWidget *m_compteWidget = nullptr;
+    BudgetWidget *m_budgetWidget = nullptr;
+    CategorieWidget *m_categorieWidget = nullptr;
     TransactionWidget *m_transactionWidget = nullptr;
+    CompteWidget *m_compteWidget = nullptr;
+
+
 };
 
 #endif // MAINWINDOW_H

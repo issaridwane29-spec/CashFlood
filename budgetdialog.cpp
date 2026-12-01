@@ -1,5 +1,6 @@
 #include "budgetdialog.h"
 #include "ui_budgetdialog.h"
+#include "validateur.h"
 #include <QColor>
 #include <QListWidgetItem>
 #include <QMessageBox>
@@ -82,20 +83,15 @@ Budget BudgetDialog::budgetResultat() const
 
 void BudgetDialog::onAccepted()
 {
-    if (ui->champNom->text().trimmed().isEmpty()) {
-        QMessageBox::warning(this, "Champ requis", "Veuillez saisir un nom pour ce budget.");
+    const Budget candidat = budgetResultat();
+
+    const QString erreur = Validateur::validerBudget(candidat);
+    if (!erreur.isEmpty()) {
+        QMessageBox::warning(this, "Validation", erreur);
         return;
     }
 
-    bool auMoinsUne = false;
-    for (int i = 0; i < ui->listCategories->count(); ++i) {
-        if (ui->listCategories->item(i)->checkState() == Qt::Checked) {
-            auMoinsUne = true;
-            break;
-        }
-    }
-
-    if (!auMoinsUne) {
+    if (candidat.categories().isEmpty()) {
         QMessageBox::warning(this, "Sélection requise", "Veuillez cocher au moins une catégorie pour ce budget.");
         return;
     }

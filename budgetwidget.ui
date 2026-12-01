@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>832</width>
+    <width>901</width>
     <height>531</height>
    </rect>
   </property>
@@ -111,6 +111,15 @@
    </item>
    <item>
     <widget class="QTableWidget" name="tableBudgets">
+     <property name="mouseTracking">
+      <bool>false</bool>
+     </property>
+     <property name="tabletTracking">
+      <bool>false</bool>
+     </property>
+     <property name="acceptDrops">
+      <bool>false</bool>
+     </property>
      <column>
       <property name="text">
        <string>ID</string>
