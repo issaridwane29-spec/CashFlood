@@ -11,19 +11,26 @@ CONFIG += c++17
 SOURCES += \
     budget.cpp \
     budgetdao.cpp \
+    budgetdialog.cpp \
+    budgetservice.cpp \
+    budgetwidget.cpp \
     categorie.cpp \
     categoriedao.cpp \
+    categoriewidget.cpp \
     compte.cpp \
     comptedao.cpp \
     compteoperationservice.cpp \
     compteservice.cpp \
     databasemanager.cpp \
+    graphedepenseswidget.cpp \
     main.cpp \
     mainwindow.cpp \
     operation.cpp \
     operationdao.cpp \
     comptedialog.cpp \
     comptewidget.cpp \
+    operationservice.cpp \
+    serviceimportexport.cpp \
     transactiondialog.cpp \
     transactionwidget.cpp \
     validateur.cpp
@@ -31,23 +38,33 @@ SOURCES += \
 HEADERS += \
     budget.h \
     budgetdao.h \
+    budgetdialog.h \
+    budgetservice.h \
+    budgetwidget.h \
     categorie.h \
     categoriedao.h \
+    categoriewidget.h \
     compte.h \
     comptedao.h \
     compteoperationservice.h \
     compteservice.h \
     databasemanager.h \
+    graphedepenseswidget.h \
     mainwindow.h \
     operation.h \
     operationdao.h \
     comptedialog.h \
     comptewidget.h \
+    operationservice.h \
+    serviceimportexport.h \
     transactiondialog.h \
     transactionwidget.h \
     validateur.h
 
 FORMS += \
+    budgetdialog.ui \
+    budgetwidget.ui \
+    categoriewidget.ui \
     mainwindow.ui \
     comptewidget.ui \
     comptedialog.ui \

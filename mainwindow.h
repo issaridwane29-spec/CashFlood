@@ -5,11 +5,17 @@
 #include <QStackedWidget>
 #include <QTimer>
 #include <QWidget>
+#include <QFrame>
+#include "graphedepenseswidget.h"
 #include "comptedao.h"
 #include "operationdao.h"
 #include "categoriedao.h"
 #include "comptewidget.h"
 #include "transactionwidget.h"
+#include "budgetdao.h"
+#include "budgetwidget.h"
+#include "categoriewidget.h"
+#include "serviceimportexport.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -30,14 +36,29 @@ private:
     void configurerTableauTransactions();
     void mettreAJourMenuLateral();
     void afficherPagePrincipale(int indexPage);
+    void initialiserPageParametres();
+    void actualiserStatsCategoriesEtBudgets(QWidget *conteneurAccueil, const QString &couleurNeutre, const QString &couleurAlerte);
+
+    enum Page {
+            PageAccueil,       // 0
+            PageComptes,       // 1
+            PageTransactions,  // 2
+            PageCategories,    // 3
+            PageBudgets,       // 4
+            PageParametres     // 5
+        };
 
     Ui::MainWindow *ui;
     QStackedWidget *m_stackPages = nullptr;
 
     QWidget *m_accueilWidget = nullptr;
+    QWidget *m_parametresWidget = nullptr;
     CompteDao m_compteDao;
     OperationDao m_operationDao;
     CategorieDao m_categorieDao;
+    BudgetDao m_budgetDao;
+    BudgetWidget *m_budgetWidget = nullptr;
+    CategorieWidget *m_categorieWidget = nullptr;
 
     CompteWidget *m_compteWidget = nullptr;
     TransactionWidget *m_transactionWidget = nullptr;
@@ -46,6 +67,9 @@ private:
     int m_progression = 0;
     bool m_themeSombre = false;
     void appliquerTheme(bool sombre);
+
+    QFrame *m_frameGrapheAccueil = nullptr;
+    GrapheDepensesWidget *m_grapheDepenses = nullptr;
 };
 
 #endif // MAINWINDOW_H
