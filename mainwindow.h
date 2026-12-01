@@ -2,7 +2,9 @@
 #define MAINWINDOW_H
 
 #include <QMainWindow>
-#include <QTabWidget>
+#include <QStackedWidget>
+#include <QTimer>
+#include <QWidget>
 #include "comptedao.h"
 #include "operationdao.h"
 #include "categoriedao.h"
@@ -22,15 +24,28 @@ public:
     ~MainWindow();
 
 private:
-    Ui::MainWindow *ui;
-    QTabWidget *m_onglets = nullptr;
+    void initialiserEcranDemarrage();
+    void initialiserPageAccueil();
+    void initialiserNavigationPrincipale();
+    void configurerTableauTransactions();
+    void mettreAJourMenuLateral();
+    void afficherPagePrincipale(int indexPage);
 
+    Ui::MainWindow *ui;
+    QStackedWidget *m_stackPages = nullptr;
+
+    QWidget *m_accueilWidget = nullptr;
     CompteDao m_compteDao;
     OperationDao m_operationDao;
     CategorieDao m_categorieDao;
 
     CompteWidget *m_compteWidget = nullptr;
     TransactionWidget *m_transactionWidget = nullptr;
+
+    bool m_menuEtendu = false;
+    int m_progression = 0;
+    bool m_themeSombre = false;
+    void appliquerTheme(bool sombre);
 };
 
 #endif // MAINWINDOW_H

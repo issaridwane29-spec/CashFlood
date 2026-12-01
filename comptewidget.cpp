@@ -7,6 +7,8 @@
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QTableWidgetItem>
+#include <QColor>
+#include <QBrush>
 
 CompteWidget::CompteWidget(QWidget *parent) :
     QWidget(parent),
@@ -58,7 +60,6 @@ void CompteWidget::rafraichirComptes()
         return;
     }
 
-    // Dans CompteWidget::rafraichirComptes() (comptewidget.cpp)
     const QList<Compte> comptes = m_compteDao->lister();
     ui->tableGestionCompte->setRowCount(0);
 
@@ -76,20 +77,36 @@ void CompteWidget::rafraichirComptes()
         auto *itemSoldeInit = new QTableWidgetItem(QString::number(cpt.soldeInitial(), 'f', 2));
         auto *itemSoldeActuel = new QTableWidgetItem(QString::number(soldeActuel, 'f', 2));
 
-        ui->tableGestionCompte->setItem(i, 0, itemNom);
-        ui->tableGestionCompte->setItem(i, 1, itemType);
-        ui->tableGestionCompte->setItem(i, 2, itemSoldeInit);
-        ui->tableGestionCompte->setItem(i, 3, itemSoldeActuel);
+        if (soldeActuel > 0.0) {
+            itemSoldeActuel->setForeground(QBrush(QColor("#16a34a"))); // Vert
+        } else if (soldeActuel < 0.0) {
+            itemSoldeActuel->setForeground(QBrush(QColor("#dc2626"))); // Rouge
+        } else {
+            itemSoldeActuel->setForeground(QBrush(QColor("#334155"))); // Neutre (0.00)
+        }
 
         itemType->setTextAlignment(Qt::AlignCenter);
         itemSoldeInit->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         itemSoldeActuel->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+
+        ui->tableGestionCompte->setItem(i, 0, itemNom);
+        ui->tableGestionCompte->setItem(i, 1, itemType);
+        ui->tableGestionCompte->setItem(i, 2, itemSoldeInit);
+        ui->tableGestionCompte->setItem(i, 3, itemSoldeActuel);
     }
 
     const double total = m_compteService.calculerSoldeTotal(comptes);
     ui->labelSoldeTotal->setText(
         QString("💰 Solde Total :  %1").arg(QString::number(total, 'f', 2))
     );
+
+    if (total > 0.0) {
+        ui->labelSoldeTotal->setStyleSheet("color: #16a34a; font-weight: bold;");
+    } else if (total < 0.0) {
+        ui->labelSoldeTotal->setStyleSheet("color: #dc2626; font-weight: bold;");
+    } else {
+        ui->labelSoldeTotal->setStyleSheet("color: #334155; font-weight: bold;");
+    }
 }
 
 void CompteWidget::onNouveauCompte()
@@ -111,7 +128,7 @@ void CompteWidget::onNouveauCompte()
         }
         nouveau.setOrdre(maxOrdre + 1);
 
-        const QString erreur = Validateur::validerCompte(nouveau); //[cite: 1, 2]
+        const QString erreur = Validateur::validerCompte(nouveau);
         if (!erreur.isEmpty()) {
             QMessageBox::warning(this, "Validation", erreur);
             return;
@@ -150,7 +167,7 @@ void CompteWidget::onModifierCompte()
         modifie.setId(courant.id());
         modifie.setOrdre(courant.ordre());
 
-        const QString erreur = Validateur::validerCompte(modifie); //[cite: 1, 2]
+        const QString erreur = Validateur::validerCompte(modifie);
         if (!erreur.isEmpty()) {
             QMessageBox::warning(this, "Validation", erreur);
             return;
@@ -219,8 +236,8 @@ void CompteWidget::onMonterCompte()
     c1.setOrdre(c2.ordre());
     c2.setOrdre(ordreTemp);
 
-    const QString err1 = Validateur::validerCompte(c1); //[cite: 1, 2]
-    const QString err2 = Validateur::validerCompte(c2); //[cite: 1, 2]
+    const QString err1 = Validateur::validerCompte(c1);
+    const QString err2 = Validateur::validerCompte(c2);
     if (!err1.isEmpty() || !err2.isEmpty()) {
         QMessageBox::warning(this, "Validation", !err1.isEmpty() ? err1 : err2);
         return;
@@ -258,8 +275,8 @@ void CompteWidget::onDescendreCompte()
     c1.setOrdre(c2.ordre());
     c2.setOrdre(ordreTemp);
 
-    const QString err1 = Validateur::validerCompte(c1); //[cite: 1, 2]
-    const QString err2 = Validateur::validerCompte(c2); //[cite: 1, 2]
+    const QString err1 = Validateur::validerCompte(c1);
+    const QString err2 = Validateur::validerCompte(c2);
     if (!err1.isEmpty() || !err2.isEmpty()) {
         QMessageBox::warning(this, "Validation", !err1.isEmpty() ? err1 : err2);
         return;
