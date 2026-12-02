@@ -1,4 +1,4 @@
-#ifndef COMPTEDAO_H
+*9+#ifndef COMPTEDAO_H
 #define COMPTEDAO_H
 
 #include <QList>
