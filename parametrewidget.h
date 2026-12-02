@@ -3,6 +3,7 @@
 
 #include <QWidget>
 
+class QVBoxLayout;
 class CompteDao;
 class CategorieDao;
 class OperationDao;
@@ -28,24 +29,24 @@ private slots:
     void onExporterCsv();
     void onImporterCsv();
     void onExporterJson();
-    void onRestaurerJson();      // à implémenter
-    void onChargerDemo();        // à implémenter
+    void onRestaurerJson();
+    void onChargerDemo();
     void onReinitialiser();
     void onAPropos();
 
 private:
     void construireInterface();
     void ajouterAction(const QString &texte, const char *slot, bool danger = false);
+    bool confirmerRemplacement(const QString &titre, const QString &detail);
 
     QWidget *m_carte = nullptr;
-    class QVBoxLayout *m_layoutCarte = nullptr;
+    QVBoxLayout *m_layoutCarte = nullptr;
     bool m_sombre = false;
 
     CompteDao *m_compteDao = nullptr;
     CategorieDao *m_categorieDao = nullptr;
     OperationDao *m_operationDao = nullptr;
     BudgetDao *m_budgetDao = nullptr;
-    bool confirmerRemplacement(const QString &titre, const QString &detail);
 };
 
 #endif // PARAMETRESWIDGET_H

@@ -7,19 +7,183 @@
 #include "databasemanager.h"
 #include "aboutdialog.h"
 #include "servicedonneesdemo.h"
-#include "aboutdialog.h"
 
+#include <QCoreApplication>
+#include <QDialog>
+#include <QTemporaryFile>
+#include <QDir>
+#include <QEventLoop>
 #include <QFileDialog>
+#include <QFileInfo>
 #include <QFrame>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QMessageBox>
+#include <QPainter>
 #include <QPushButton>
-#include <QVBoxLayout>
-#include <QProgressDialog>
-#include <QCoreApplication>
+#include <QStandardPaths>
+#include <QStringList>
 #include <QTimer>
+#include <QVBoxLayout>
 
+namespace {
+
+// Vrai test d'écriture : crée (puis supprime) un fichier temporaire.
+bool dossierUtilisable(const QString &chemin)
+{
+    if (chemin.isEmpty() || !QFileInfo(chemin).isDir())
+        return false;
+
+    // On ignore tout dossier géré par OneDrive
+    if (chemin.contains("OneDrive", Qt::CaseInsensitive))
+        return false;
+
+    QTemporaryFile test(QDir(chemin).filePath("cashflood_XXXXXX.tmp"));
+    return test.open();   // supprimé automatiquement à la destruction
+}
+
+// Premier dossier local (hors OneDrive) réellement utilisable.
+QString dossierParDefaut()
+{
+    const QString home = QDir::homePath();   // ex. C:/Users/Daniel
+
+    QStringList candidats;
+    candidats << QDir(home).filePath("Downloads")      // Téléchargements local
+              << QDir(home).filePath("Téléchargements")
+              << QDir(home).filePath("Documents")      // Documents local, pas celui d'OneDrive
+              << QDir(home).filePath("Desktop")
+              << QDir(home).filePath("Bureau")
+              << QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)
+              << QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
+              << home;
+
+    for (const QString &c : candidats) {
+        if (dossierUtilisable(c))
+            return QDir::cleanPath(c);
+    }
+    return home;
+}
+// Boîte "Enregistrer sous" : dossier et nom de fichier passés séparément.
+QString choisirFichierEnregistrement(QWidget *parent, const QString &titre,
+                                     const QString &nomParDefaut,
+                                     const QString &filtre,
+                                     const QString &suffixe)
+{
+    QFileDialog dlg(parent, titre, dossierParDefaut(), filtre);
+    dlg.setAcceptMode(QFileDialog::AcceptSave);
+    dlg.setFileMode(QFileDialog::AnyFile);
+    dlg.setDefaultSuffix(suffixe);
+    dlg.selectFile(nomParDefaut);
+
+    dlg.setOption(QFileDialog::DontUseNativeDialog, true);
+    if (dlg.exec() != QDialog::Accepted)
+        return QString();
+    return dlg.selectedFiles().value(0);
+}
+
+// Attend un court instant en laissant l'interface (et le spinner) s'animer.
+void attendre(int ms)
+{
+    QEventLoop boucle;
+    QTimer::singleShot(ms, &boucle, &QEventLoop::quit);
+    boucle.exec();
+}
+
+// Petit dialogue de chargement avec un spinner circulaire.
+// (pas de Q_OBJECT : aucun signal/slot déclaré, donc pas de moc nécessaire)
+class ChargementDialog : public QDialog
+{
+public:
+    ChargementDialog(const QString &message, bool sombre, QWidget *parent)
+        : QDialog(parent), m_message(message), m_sombre(sombre)
+    {
+        setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint | Qt::CustomizeWindowHint);
+        setAttribute(Qt::WA_TranslucentBackground);
+        setWindowModality(Qt::WindowModal);
+        setFixedSize(320, 200);
+
+        m_timer.setInterval(80);
+        QObject::connect(&m_timer, &QTimer::timeout, [this]() {
+            m_angle = (m_angle + 30) % 360;
+            update();
+        });
+    }
+
+    void demarrer()
+    {
+        show();
+        m_timer.start();
+        QCoreApplication::processEvents();
+    }
+
+    void arreter()
+    {
+        m_timer.stop();
+        close();
+    }
+
+protected:
+    void showEvent(QShowEvent *e) override
+    {
+        QDialog::showEvent(e);
+        if (QWidget *p = parentWidget()) {
+            const QRect r = p->window()->geometry();
+            move(r.center() - rect().center());
+        }
+    }
+
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter p(this);
+        p.setRenderHint(QPainter::Antialiasing);
+
+        const QColor fond   = m_sombre ? QColor("#1e293b") : QColor("#ffffff");
+        const QColor bord   = m_sombre ? QColor("#334155") : QColor("#d8dee6");
+        const QColor texte  = m_sombre ? QColor("#f8fafc") : QColor("#111827");
+        const QColor accent = QColor("#2563eb");
+
+        // Carte arrondie
+        p.setPen(QPen(bord, 1));
+        p.setBrush(fond);
+        p.drawRoundedRect(rect().adjusted(1, 1, -1, -1), 14, 14);
+
+        // Spinner : 12 traits dont l'opacité décroît
+        p.setPen(Qt::NoPen);
+        p.save();
+        p.translate(width() / 2, 80);
+        for (int i = 0; i < 12; ++i) {
+            QColor c = accent;
+            c.setAlpha(40 + (215 * (i + 1)) / 12);
+            p.setBrush(c);
+            p.save();
+            p.rotate(m_angle + i * 30);
+            p.drawRoundedRect(QRectF(-3, -30, 6, 14), 3, 3);
+            p.restore();
+        }
+        p.restore();
+
+        // Message
+        p.setPen(texte);
+        QFont f = font();
+        f.setPointSize(10);
+        f.setBold(true);
+        p.setFont(f);
+        p.drawText(QRect(16, 130, width() - 32, 56),
+                   Qt::AlignHCenter | Qt::AlignTop | Qt::TextWordWrap, m_message);
+    }
+
+private:
+    QString m_message;
+    bool m_sombre = false;
+    int m_angle = 0;
+    QTimer m_timer;
+};
+
+} // namespace
+
+/*---------------------------------------------------------------------------
+    ======================= Parametre Widget ========================
+ ---------------------------------------------------------------------------*/
 ParametreWidget::ParametreWidget(QWidget *parent) : QWidget(parent)
 {
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
@@ -111,6 +275,20 @@ void ParametreWidget::appliquerTheme(bool sombre)
     ).arg(fond, bord, texte, btnBg, btnBd, btnHov));
 }
 
+bool ParametreWidget::confirmerRemplacement(const QString &titre, const QString &detail)
+{
+    QMessageBox box(this);
+    box.setIcon(QMessageBox::Warning);
+    box.setWindowTitle(titre);
+    box.setText("Vos données actuelles seront remplacées.");
+    box.setInformativeText(detail);
+    QPushButton *oui = box.addButton("Remplacer", QMessageBox::DestructiveRole);
+    QPushButton *non = box.addButton("Annuler", QMessageBox::RejectRole);
+    box.setDefaultButton(non);
+    box.exec();
+    return box.clickedButton() == oui;
+}
+
 void ParametreWidget::onReinitialiser()
 {
     QMessageBox box(this);
@@ -128,29 +306,42 @@ void ParametreWidget::onReinitialiser()
         return;
     }
 
+    ChargementDialog chargement("Réinitialisation de l'application en cours...",
+                                m_sombre, this);
+    chargement.demarrer();
+
     DatabaseManager gestionnaire;
-    if (!gestionnaire.reinitialiser()) {
+    const bool ok = gestionnaire.reinitialiser();
+
+    // Laisse le spinner visible un instant (la réinitialisation est très rapide)
+    attendre(700);
+
+    if (!ok) {
+        chargement.arreter();
         QMessageBox::critical(this, "Erreur de réinitialisation",
                               gestionnaire.derniereErreur());
         return;
     }
 
     emit donneesModifiees();
+    chargement.arreter();
+
     QMessageBox::information(this, "Réinitialisation",
                              "L'application a été remise à l'état initial.");
 }
 
-// ---- Les autres options : reprends ici ton code existant ----
 void ParametreWidget::onExporterCsv()
 {
-    const QString chemin = QFileDialog::getSaveFileName(
-        this, "Exporter les transactions (CSV)", "transactions_cashflood.csv", "Fichiers CSV (*.csv)");
+    const QString chemin = choisirFichierEnregistrement(
+        this, "Exporter les transactions (CSV)",
+        "transactions_cashflood.csv", "Fichiers CSV (*.csv)", "csv");
     if (chemin.isEmpty()) return;
 
     serviceImportExport service;
     QString erreur;
     if (service.exporterTransactionsCsv(chemin, *m_operationDao, *m_compteDao, *m_categorieDao, &erreur))
-        QMessageBox::information(this, "Export CSV", "Transactions exportées avec succès.");
+        QMessageBox::information(this, "Export CSV",
+            "Transactions exportées avec succès :\n" + QDir::toNativeSeparators(chemin));
     else
         QMessageBox::critical(this, "Erreur export CSV", erreur);
 }
@@ -158,7 +349,8 @@ void ParametreWidget::onExporterCsv()
 void ParametreWidget::onImporterCsv()
 {
     const QString chemin = QFileDialog::getOpenFileName(
-        this, "Importer des transactions (CSV)", QString(), "Fichiers CSV (*.csv)");
+        this, "Importer des transactions (CSV)", dossierParDefaut(), "Fichiers CSV (*.csv)",
+        nullptr, QFileDialog::DontUseNativeDialog);
     if (chemin.isEmpty()) return;
 
     serviceImportExport service;
@@ -174,36 +366,24 @@ void ParametreWidget::onImporterCsv()
 
 void ParametreWidget::onExporterJson()
 {
-    const QString chemin = QFileDialog::getSaveFileName(
-        this, "Sauvegarde JSON", "sauvegarde_cashflood.json", "Fichiers JSON (*.json)");
+    const QString chemin = QFileDialog::getOpenFileName(
+        this, "Restaurer une sauvegarde (JSON)", dossierParDefaut(), "Fichiers JSON (*.json)",
+        nullptr, QFileDialog::DontUseNativeDialog);
     if (chemin.isEmpty()) return;
 
     serviceImportExport service;
     QString erreur;
     if (service.exporterSauvegardeJson(chemin, *m_compteDao, *m_categorieDao, *m_operationDao, m_budgetDao, &erreur))
-        QMessageBox::information(this, "Sauvegarde JSON", "Sauvegarde JSON enregistrée avec succès.");
+        QMessageBox::information(this, "Sauvegarde JSON",
+            "Sauvegarde JSON enregistrée avec succès :\n" + QDir::toNativeSeparators(chemin));
     else
         QMessageBox::critical(this, "Erreur JSON", erreur);
-}
-
-bool ParametreWidget::confirmerRemplacement(const QString &titre, const QString &detail)
-{
-    QMessageBox box(this);
-    box.setIcon(QMessageBox::Warning);
-    box.setWindowTitle(titre);
-    box.setText("Vos données actuelles seront remplacées.");
-    box.setInformativeText(detail);
-    QPushButton *oui = box.addButton("Remplacer", QMessageBox::DestructiveRole);
-    QPushButton *non = box.addButton("Annuler", QMessageBox::RejectRole);
-    box.setDefaultButton(non);
-    box.exec();
-    return box.clickedButton() == oui;
 }
 
 void ParametreWidget::onRestaurerJson()
 {
     const QString chemin = QFileDialog::getOpenFileName(
-        this, "Restaurer une sauvegarde (JSON)", QString(), "Fichiers JSON (*.json)");
+        this, "Restaurer une sauvegarde (JSON)", dossierParDefaut(), "Fichiers JSON (*.json)");
     if (chemin.isEmpty()) return;
 
     if (!confirmerRemplacement("Restaurer une sauvegarde",
@@ -225,10 +405,6 @@ void ParametreWidget::onRestaurerJson()
         QString("Sauvegarde restaurée (%1 transaction(s)).").arg(nb));
 }
 
-#include <QProgressDialog>
-#include <QCoreApplication>
-#include <QMessageBox>
-
 void ParametreWidget::onChargerDemo()
 {
     const bool donneesPresentes = !m_compteDao->lister().isEmpty()
@@ -241,20 +417,13 @@ void ParametreWidget::onChargerDemo()
         return;
     }
 
-    QProgressDialog progress("Chargement des données de démonstration en cours...",
-                             QString(),
-                             0, 0,
-                             this);
-    progress.setWindowTitle("Ca$hfl00d");
-    progress.setWindowModality(Qt::WindowModal);
-    progress.setMinimumDuration(0);
-    progress.setCancelButton(nullptr);
-    progress.show();
-    QCoreApplication::processEvents();
+    ChargementDialog chargement("Chargement des données de démonstration en cours...",
+                                m_sombre, this);
+    chargement.demarrer();
 
     DatabaseManager gestionnaire;
     if (!gestionnaire.reinitialiser()) {
-        progress.close();
+        chargement.arreter();
         QMessageBox::critical(this, "Erreur", gestionnaire.derniereErreur());
         return;
     }
@@ -265,7 +434,7 @@ void ParametreWidget::onChargerDemo()
 
     if (!ok) {
         gestionnaire.reinitialiser();
-        progress.close();
+        chargement.arreter();
         emit donneesModifiees();
         QMessageBox::critical(this, "Erreur", "Chargement impossible :\n" + erreur);
         return;
@@ -273,14 +442,15 @@ void ParametreWidget::onChargerDemo()
 
     emit donneesModifiees();
     QCoreApplication::processEvents();
-    progress.close();
+    chargement.arreter();
 
     QMessageBox::information(this,
                              "Données de démonstration",
                              "Les données de démonstration ont été chargées avec succès.");
 }
+
 void ParametreWidget::onAPropos()
 {
     AboutDialog dlg(m_sombre, this);
-        dlg.exec();
+    dlg.exec();
 }
