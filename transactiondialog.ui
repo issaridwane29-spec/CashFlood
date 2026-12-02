@@ -7,8 +7,14 @@
     <x>0</x>
     <y>0</y>
     <width>423</width>
-    <height>344</height>
+    <height>410</height>
    </rect>
+  </property>
+  <property name="minimumSize">
+   <size>
+    <width>340</width>
+    <height>410</height>
+   </size>
   </property>
   <property name="windowTitle">
    <string>Dialog</string>
@@ -228,7 +234,7 @@
    </property>
    <property name="font">
     <font>
-     <pointsize>15</pointsize>
+     <pointsize>20</pointsize>
      <weight>75</weight>
      <bold>true</bold>
     </font>

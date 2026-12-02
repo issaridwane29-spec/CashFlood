@@ -23,6 +23,9 @@ public:
 public slots:
     void rafraichirComptes();
 
+signals:
+    void comptesModifies();
+
 private slots:
     void onNouveauCompte();
     void onModifierCompte();

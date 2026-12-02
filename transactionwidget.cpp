@@ -12,45 +12,74 @@
 TransactionWidget::TransactionWidget(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::TransactionWidget)
-  {
-      ui->setupUi(this);
+{
+    ui->setupUi(this);
 
-      auto *header = ui->tableWidgetGestion->horizontalHeader();
-      header->setSectionResizeMode(QHeaderView::Interactive);
-      header->setSectionResizeMode(3, QHeaderView::Stretch); // 3 = colonne "Description" qui absorbe l'espace libre
+    auto *header = ui->tableWidgetGestion->horizontalHeader();
+    header->setSectionResizeMode(QHeaderView::Interactive);
+    header->setStretchLastSection(false);
+    header->setMinimumSectionSize(75);
 
-      // Largeurs confortables pour les autres colonnes (0: Type, 1: Compte, 2: Catégorie, 4: Montant, 5: Date, 6: Modifier, 7: Supprimer)
-      ui->tableWidgetGestion->setColumnWidth(0, 95);
-      ui->tableWidgetGestion->setColumnWidth(1, 130);
-      ui->tableWidgetGestion->setColumnWidth(2, 130);
-      ui->tableWidgetGestion->setColumnWidth(4, 100);
-      ui->tableWidgetGestion->setColumnWidth(5, 105);
-      ui->tableWidgetGestion->setColumnWidth(6, 80);
-      ui->tableWidgetGestion->setColumnWidth(7, 85);
+    // Somme des 8 colonnes = 955 px (0: Type, 1: Compte, 2: Catégorie, 3: Description, 4: Montant, 5: Date, 6: Modifier, 7: Supprimer)
+    ui->tableWidgetGestion->setColumnWidth(0, 95);
+    ui->tableWidgetGestion->setColumnWidth(1, 135);
+    ui->tableWidgetGestion->setColumnWidth(2, 125);
+    ui->tableWidgetGestion->setColumnWidth(3, 190);
+    ui->tableWidgetGestion->setColumnWidth(4, 110);
+    ui->tableWidgetGestion->setColumnWidth(5, 105);
+    ui->tableWidgetGestion->setColumnWidth(6, 80);
+    ui->tableWidgetGestion->setColumnWidth(7, 90);
 
-      ui->tableWidgetGestion->verticalHeader()->setDefaultSectionSize(34);
-      ui->tableWidgetGestion->setSelectionBehavior(QAbstractItemView::SelectRows);
-      ui->tableWidgetGestion->setSelectionMode(QAbstractItemView::SingleSelection);
-      ui->tableWidgetGestion->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    ui->tableWidgetGestion->setMinimumHeight(240);
+    ui->tableWidgetGestion->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
+    ui->tableWidgetGestion->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    ui->tableWidgetGestion->setHorizontalScrollMode(QAbstractItemView::ScrollPerPixel);
+    ui->tableWidgetGestion->setStyleSheet(
+        "QScrollBar:horizontal {"
+        "  height: 14px;"
+        "  background: #f1f5f9;"
+        "  border-radius: 6px;"
+        "}"
+        "QScrollBar::handle:horizontal {"
+        "  background: #64748b;"
+        "  min-width: 40px;"
+        "  border-radius: 6px;"
+        "}"
+        "QScrollBar::handle:horizontal:hover {"
+        "  background: #334155;"
+        "}"
+        "QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {"
+        "  background: transparent;"
+        "}"
+        "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal {"
+        "  width: 0px;"
+        "}"
+    );
 
-      ui->dateDebut->setCalendarPopup(true);
-      ui->dateFin->setCalendarPopup(true);
-      ui->dateDebut->setDate(QDate::currentDate().addMonths(-1));
-      ui->dateFin->setDate(QDate::currentDate());
+    ui->tableWidgetGestion->verticalHeader()->setDefaultSectionSize(34);
+    ui->tableWidgetGestion->setSelectionBehavior(QAbstractItemView::SelectRows);
+    ui->tableWidgetGestion->setSelectionMode(QAbstractItemView::SingleSelection);
+    ui->tableWidgetGestion->setEditTriggers(QAbstractItemView::NoEditTriggers);
 
-      connect(ui->BtnAjouterTransaction, &QPushButton::clicked, this, &TransactionWidget::onAjouterTransaction);
-      connect(ui->BtnReset, &QPushButton::clicked, this, &TransactionWidget::onReinitialiserFiltres);
+    ui->dateDebut->setCalendarPopup(true);
+    ui->dateFin->setCalendarPopup(true);
+    ui->dateDebut->setDate(QDate::currentDate().addMonths(-1));
+    ui->dateFin->setDate(QDate::currentDate());
 
-      connect(ui->lineRecherche, &QLineEdit::textChanged, this, &TransactionWidget::rafraichirTransactions);
-      connect(ui->comboFiltreType, QOverload<int>::of(&QComboBox::currentIndexChanged),
-              this, &TransactionWidget::rafraichirTransactions);
-      connect(ui->comboFiltreCompte, QOverload<int>::of(&QComboBox::currentIndexChanged),
-              this, &TransactionWidget::rafraichirTransactions);
-      connect(ui->comboFilreCategorie, QOverload<int>::of(&QComboBox::currentIndexChanged),
-              this, &TransactionWidget::rafraichirTransactions);
-      connect(ui->dateDebut, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
-      connect(ui->dateFin, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
-  }
+    connect(ui->BtnAjouterTransaction, &QPushButton::clicked, this, &TransactionWidget::onAjouterTransaction);
+    connect(ui->BtnReset, &QPushButton::clicked, this, &TransactionWidget::onReinitialiserFiltres);
+
+    connect(ui->lineRecherche, &QLineEdit::textChanged, this, &TransactionWidget::rafraichirTransactions);
+    connect(ui->comboFiltreType, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &TransactionWidget::rafraichirTransactions);
+    connect(ui->comboFiltreCompte, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &TransactionWidget::rafraichirTransactions);
+    connect(ui->comboFilreCategorie, QOverload<int>::of(&QComboBox::currentIndexChanged),
+            this, &TransactionWidget::rafraichirTransactions);
+    connect(ui->dateDebut, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
+    connect(ui->dateFin, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
+}
+
 TransactionWidget::~TransactionWidget()
 {
     delete ui;
@@ -72,8 +101,8 @@ void TransactionWidget::rechargerFiltresCombos()
 {
     m_chargementFiltres = true;
 
-    const int ancienCompte = ui->comboFiltreCompte->currentData().toInt();
-    const int ancienneCat = ui->comboFilreCategorie->currentData().toInt();
+    const QVariant ancienCompte = ui->comboFiltreCompte->currentData();
+    const QVariant ancienneCat  = ui->comboFilreCategorie->currentData();
 
     ui->comboFiltreCompte->clear();
     ui->comboFiltreCompte->addItem("Tous les comptes", -1);
@@ -100,14 +129,13 @@ void TransactionWidget::rechargerFiltresCombos()
         m_nomsCategories.clear();
     }
 
-    const int idxC = ui->comboFiltreCompte->findData(ancienCompte);
-    if (idxC >= 0) {
-        ui->comboFiltreCompte->setCurrentIndex(idxC);
+    if (ancienCompte.isValid()) {
+        const int idxC = ui->comboFiltreCompte->findData(ancienCompte);
+        if (idxC >= 0) ui->comboFiltreCompte->setCurrentIndex(idxC);
     }
-
-    const int idxCat = ui->comboFilreCategorie->findData(ancienneCat);
-    if (idxCat >= 0) {
-        ui->comboFilreCategorie->setCurrentIndex(idxCat);
+    if (ancienneCat.isValid()) {
+        const int idxCat = ui->comboFilreCategorie->findData(ancienneCat);
+        if (idxCat >= 0) ui->comboFilreCategorie->setCurrentIndex(idxCat);
     }
 
     m_chargementFiltres = false;
@@ -211,21 +239,21 @@ void TransactionWidget::onAjouterTransaction()
     dlg.setComptesEtCategories(comptes, categories);
 
     if (dlg.exec() == QDialog::Accepted) {
-            Operation nouvelle = dlg.operationResultat();
+        Operation nouvelle = dlg.operationResultat();
 
-            const QString erreur = Validateur::validerOperation(nouvelle); //
-            if (!erreur.isEmpty()) {
-                QMessageBox::warning(this, "Validation", erreur);
-                return;
-            }
-
-            if (!m_operationDao->inserer(nouvelle)) {
-                QMessageBox::critical(this, "Erreur d'ajout", m_operationDao->derniereErreur());
-                return;
-            }
-            rafraichirTransactions();
-            emit transactionsModifiees();
+        const QString erreur = Validateur::validerOperation(nouvelle);
+        if (!erreur.isEmpty()) {
+            QMessageBox::warning(this, "Validation", erreur);
+            return;
         }
+
+        if (!m_operationDao->inserer(nouvelle)) {
+            QMessageBox::critical(this, "Erreur d'ajout", m_operationDao->derniereErreur());
+            return;
+        }
+        rafraichirTransactions();
+        emit transactionsModifiees();
+    }
 }
 
 void TransactionWidget::modifierTransaction(int idope)
@@ -249,22 +277,22 @@ void TransactionWidget::modifierTransaction(int idope)
     dlg.chargerOperation(existante);
 
     if (dlg.exec() == QDialog::Accepted) {
-            Operation modifiee = dlg.operationResultat();
-            modifiee.setId(existante.id());
+        Operation modifiee = dlg.operationResultat();
+        modifiee.setId(existante.id());
 
-            const QString erreur = Validateur::validerOperation(modifiee); //[cite: 6, 7]
-            if (!erreur.isEmpty()) {
-                QMessageBox::warning(this, "Validation", erreur);
-                return;
-            }
-
-            if (!m_operationDao->modifier(modifiee)) {
-                QMessageBox::critical(this, "Erreur de modification", m_operationDao->derniereErreur());
-                return;
-            }
-            rafraichirTransactions();
-            emit transactionsModifiees();
+        const QString erreur = Validateur::validerOperation(modifiee);
+        if (!erreur.isEmpty()) {
+            QMessageBox::warning(this, "Validation", erreur);
+            return;
         }
+
+        if (!m_operationDao->modifier(modifiee)) {
+            QMessageBox::critical(this, "Erreur de modification", m_operationDao->derniereErreur());
+            return;
+        }
+        rafraichirTransactions();
+        emit transactionsModifiees();
+    }
 }
 
 void TransactionWidget::supprimerTransaction(int idope)
@@ -316,5 +344,11 @@ void TransactionWidget::onReinitialiserFiltres()
     ui->dateFin->setDate(QDate::currentDate());
     m_chargementFiltres = false;
 
+    rafraichirTransactions();
+}
+
+void TransactionWidget::rechargerTout()
+{
+    rechargerFiltresCombos();
     rafraichirTransactions();
 }

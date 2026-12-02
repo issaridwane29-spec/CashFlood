@@ -4,6 +4,7 @@
 #include<QSqlQuery>
 #include<QSqlError>
 #include<QFile>
+#include <QtGlobal>
 
 DatabaseManager::DatabaseManager()
 {
@@ -25,7 +26,7 @@ bool DatabaseManager::executer(const QString &sql){
 }
 
 bool DatabaseManager::ouvrir(const QString &chemin){
-    QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
+     QSqlDatabase db = QSqlDatabase::addDatabase("QSQLITE");
     db.setDatabaseName(chemin);
 
     if (!db.open()) {
@@ -47,7 +48,11 @@ bool DatabaseManager::creerTables(){
     }
 
     QString contenu =QString::fromUtf8(fichier.readAll());
-    const QStringList instructions = contenu.split(';', QString::SkipEmptyParts);
+    #if QT_VERSION >= QT_VERSION_CHECK(5, 14, 0)
+        const QStringList instructions = contenu.split(';', Qt::SkipEmptyParts);
+    #else
+        const QStringList instructions = contenu.split(';', QString::SkipEmptyParts);
+    #endif
 
         for (const QString &instruction : instructions) {
             if (instruction.trimmed().isEmpty())
