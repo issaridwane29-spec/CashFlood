@@ -10,6 +10,12 @@
     <height>300</height>
    </rect>
   </property>
+  <property name="minimumSize">
+   <size>
+    <width>370</width>
+    <height>270</height>
+   </size>
+  </property>
   <property name="maximumSize">
    <size>
     <width>400</width>
@@ -30,7 +36,8 @@
    </property>
    <property name="font">
     <font>
-     <pointsize>12</pointsize>
+     <family>Times New Roman</family>
+     <pointsize>15</pointsize>
      <weight>75</weight>
      <italic>true</italic>
      <bold>true</bold>
@@ -49,17 +56,19 @@
      <height>211</height>
     </rect>
    </property>
-   <layout class="QHBoxLayout" name="horizontalLayout">
+   <layout class="QHBoxLayout" name="horizontalLayoutLabelInput">
     <item>
      <layout class="QVBoxLayout" name="verticalLayoutLabel">
       <item>
        <widget class="QLabel" name="labelNom_Compte">
         <property name="font">
          <font>
-          <pointsize>9</pointsize>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
           <weight>75</weight>
           <italic>true</italic>
           <bold>true</bold>
+          <underline>true</underline>
          </font>
         </property>
         <property name="text">
@@ -71,10 +80,12 @@
        <widget class="QLabel" name="labelType_Compte">
         <property name="font">
          <font>
-          <pointsize>9</pointsize>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
           <weight>75</weight>
           <italic>true</italic>
           <bold>true</bold>
+          <underline>true</underline>
          </font>
         </property>
         <property name="text">
@@ -86,10 +97,12 @@
        <widget class="QLabel" name="labelSoldeInitial">
         <property name="font">
          <font>
-          <pointsize>9</pointsize>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
           <weight>75</weight>
           <italic>true</italic>
           <bold>true</bold>
+          <underline>true</underline>
          </font>
         </property>
         <property name="text">
@@ -103,16 +116,28 @@
      <layout class="QVBoxLayout" name="verticalLayoutInput">
       <item>
        <widget class="QLineEdit" name="lineEditNom_Compte">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>11</pointsize>
+         </font>
+        </property>
         <property name="text">
          <string/>
         </property>
         <property name="placeholderText">
-         <string>Mobile Money</string>
+         <string>Ets eat-food</string>
         </property>
        </widget>
       </item>
       <item>
        <widget class="QComboBox" name="comboTypeCompte">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>11</pointsize>
+         </font>
+        </property>
         <item>
          <property name="text">
           <string>Espèces</string>
@@ -127,6 +152,12 @@
       </item>
       <item>
        <widget class="QDoubleSpinBox" name="spinSoldeInitial">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>11</pointsize>
+         </font>
+        </property>
         <property name="decimals">
          <number>3</number>
         </property>
@@ -134,7 +165,7 @@
          <double>0.000000000000000</double>
         </property>
         <property name="maximum">
-         <double>1000000000000000000.000000000000000</double>
+         <double>999999999999.999023437500000</double>
         </property>
        </widget>
       </item>
@@ -142,21 +173,21 @@
     </item>
    </layout>
   </widget>
-  <widget class="QWidget" name="layoutWidget">
+  <widget class="QWidget" name="layoutWidgetSolde">
    <property name="geometry">
     <rect>
      <x>9</x>
      <y>9</y>
-     <width>355</width>
-     <height>36</height>
+     <width>351</width>
+     <height>38</height>
     </rect>
    </property>
-   <layout class="QHBoxLayout" name="horizontalLayout_4">
+   <layout class="QHBoxLayout" name="horizontalLayoutTitle">
     <item>
      <widget class="QLabel" name="labelIco">
       <property name="font">
        <font>
-        <pointsize>15</pointsize>
+        <pointsize>20</pointsize>
         <weight>75</weight>
         <bold>true</bold>
        </font>
@@ -173,7 +204,8 @@
      <widget class="QLabel" name="labelTitle">
       <property name="font">
        <font>
-        <pointsize>12</pointsize>
+        <family>Times New Roman</family>
+        <pointsize>16</pointsize>
         <weight>75</weight>
         <italic>true</italic>
         <bold>true</bold>
@@ -181,7 +213,7 @@
        </font>
       </property>
       <property name="text">
-       <string>Ajouter / Modifier un Compte </string>
+       <string>Ajouter / Modifier un Compte</string>
       </property>
       <property name="alignment">
        <set>Qt::AlignCenter</set>

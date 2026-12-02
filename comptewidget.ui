@@ -20,6 +20,7 @@
       <widget class="QPushButton" name="pushButtonAdd">
        <property name="font">
         <font>
+         <family>Times New Roman</family>
          <pointsize>12</pointsize>
          <weight>75</weight>
          <italic>true</italic>
@@ -35,6 +36,7 @@
       <widget class="QPushButton" name="pushButtonDelete">
        <property name="font">
         <font>
+         <family>Times New Roman</family>
          <pointsize>12</pointsize>
          <weight>75</weight>
          <italic>true</italic>
@@ -56,7 +58,8 @@
         <widget class="QLabel" name="labelTitle2">
          <property name="font">
           <font>
-           <pointsize>12</pointsize>
+           <family>Times New Roman</family>
+           <pointsize>16</pointsize>
            <weight>75</weight>
            <italic>false</italic>
            <bold>true</bold>
@@ -75,6 +78,12 @@
        </item>
        <item>
         <widget class="QTableWidget" name="tableGestionCompte">
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+          </font>
+         </property>
          <attribute name="horizontalHeaderCascadingSectionResizes">
           <bool>true</bool>
          </attribute>
@@ -93,7 +102,8 @@
           </property>
           <property name="font">
            <font>
-            <pointsize>10</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
             <weight>75</weight>
             <italic>true</italic>
             <bold>true</bold>
@@ -109,7 +119,8 @@
           </property>
           <property name="font">
            <font>
-            <pointsize>10</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
             <weight>75</weight>
             <italic>true</italic>
             <bold>true</bold>
@@ -122,7 +133,8 @@
           </property>
           <property name="font">
            <font>
-            <pointsize>10</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
             <weight>75</weight>
             <italic>true</italic>
             <bold>true</bold>
@@ -135,7 +147,8 @@
           </property>
           <property name="font">
            <font>
-            <pointsize>10</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
             <weight>75</weight>
             <italic>true</italic>
             <bold>true</bold>
@@ -152,13 +165,14 @@
         <widget class="QPushButton" name="pushBtnMonter">
          <property name="font">
           <font>
-           <pointsize>18</pointsize>
+           <family>Times New Roman</family>
+           <pointsize>20</pointsize>
            <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
          <property name="text">
-          <string>↑</string>
+          <string>⬆️</string>
          </property>
         </widget>
        </item>
@@ -166,13 +180,14 @@
         <widget class="QPushButton" name="pushBtnDescendre">
          <property name="font">
           <font>
-           <pointsize>18</pointsize>
+           <family>Times New Roman</family>
+           <pointsize>20</pointsize>
            <weight>75</weight>
            <bold>true</bold>
           </font>
          </property>
          <property name="text">
-          <string>↓</string>
+          <string>⬇️</string>
          </property>
         </widget>
        </item>
@@ -184,8 +199,10 @@
     <widget class="QLabel" name="Title1">
      <property name="font">
       <font>
-       <pointsize>14</pointsize>
+       <family>Times New Roman</family>
+       <pointsize>18</pointsize>
        <weight>75</weight>
+       <italic>true</italic>
        <bold>true</bold>
       </font>
      </property>
@@ -203,10 +220,12 @@
       <widget class="QLabel" name="labelSoldeTotal">
        <property name="font">
         <font>
-         <pointsize>9</pointsize>
+         <family>Times New Roman</family>
+         <pointsize>12</pointsize>
          <weight>75</weight>
          <italic>true</italic>
          <bold>true</bold>
+         <underline>false</underline>
         </font>
        </property>
        <property name="text">
@@ -218,7 +237,8 @@
       <widget class="QPushButton" name="pushButtonewAccount">
        <property name="font">
         <font>
-         <pointsize>9</pointsize>
+         <family>Times New Roman</family>
+         <pointsize>14</pointsize>
          <weight>75</weight>
          <italic>true</italic>
          <bold>true</bold>

@@ -9,45 +9,66 @@ CONFIG += c++17
 #DEFINES += QT_DISABLE_DEPRECATED_BEFORE=0x060000    # disables all the APIs deprecated before Qt 6.0.0
 
 SOURCES += \
+    aboutdialog.cpp \
     budget.cpp \
     budgetdao.cpp \
+    budgetdialog.cpp \
+    budgetservice.cpp \
+    budgetwidget.cpp \
     categorie.cpp \
     categoriedao.cpp \
+    categoriewidget.cpp \
     compte.cpp \
     comptedao.cpp \
     compteoperationservice.cpp \
     compteservice.cpp \
     databasemanager.cpp \
+    graphedepenseswidget.cpp \
     main.cpp \
     mainwindow.cpp \
     operation.cpp \
     operationdao.cpp \
     comptedialog.cpp \
     comptewidget.cpp \
+    parametrewidget.cpp \
+    servicedonneesdemo.cpp \
+    serviceimportexport.cpp \
     transactiondialog.cpp \
     transactionwidget.cpp \
     validateur.cpp
 
 HEADERS += \
+    aboutdialog.h \
     budget.h \
     budgetdao.h \
+    budgetdialog.h \
+    budgetservice.h \
+    budgetwidget.h \
     categorie.h \
     categoriedao.h \
+    categoriewidget.h \
     compte.h \
     comptedao.h \
     compteoperationservice.h \
     compteservice.h \
     databasemanager.h \
+    graphedepenseswidget.h \
     mainwindow.h \
     operation.h \
     operationdao.h \
     comptedialog.h \
     comptewidget.h \
+    parametrewidget.h \
+    servicedonneesdemo.h \
+    serviceimportexport.h \
     transactiondialog.h \
     transactionwidget.h \
     validateur.h
 
 FORMS += \
+    budgetdialog.ui \
+    budgetwidget.ui \
+    categoriewidget.ui \
     mainwindow.ui \
     comptewidget.ui \
     comptedialog.ui \
