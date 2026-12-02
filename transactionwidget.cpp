@@ -101,8 +101,8 @@ void TransactionWidget::rechargerFiltresCombos()
 {
     m_chargementFiltres = true;
 
-    const int ancienCompte = ui->comboFiltreCompte->currentData().toInt();
-    const int ancienneCat = ui->comboFilreCategorie->currentData().toInt();
+    const QVariant ancienCompte = ui->comboFiltreCompte->currentData();
+    const QVariant ancienneCat  = ui->comboFilreCategorie->currentData();
 
     ui->comboFiltreCompte->clear();
     ui->comboFiltreCompte->addItem("Tous les comptes", -1);
@@ -129,14 +129,13 @@ void TransactionWidget::rechargerFiltresCombos()
         m_nomsCategories.clear();
     }
 
-    const int idxC = ui->comboFiltreCompte->findData(ancienCompte);
-    if (idxC >= 0) {
-        ui->comboFiltreCompte->setCurrentIndex(idxC);
+    if (ancienCompte.isValid()) {
+        const int idxC = ui->comboFiltreCompte->findData(ancienCompte);
+        if (idxC >= 0) ui->comboFiltreCompte->setCurrentIndex(idxC);
     }
-
-    const int idxCat = ui->comboFilreCategorie->findData(ancienneCat);
-    if (idxCat >= 0) {
-        ui->comboFilreCategorie->setCurrentIndex(idxCat);
+    if (ancienneCat.isValid()) {
+        const int idxCat = ui->comboFilreCategorie->findData(ancienneCat);
+        if (idxCat >= 0) ui->comboFilreCategorie->setCurrentIndex(idxCat);
     }
 
     m_chargementFiltres = false;
@@ -345,5 +344,11 @@ void TransactionWidget::onReinitialiserFiltres()
     ui->dateFin->setDate(QDate::currentDate());
     m_chargementFiltres = false;
 
+    rafraichirTransactions();
+}
+
+void TransactionWidget::rechargerTout()
+{
+    rechargerFiltresCombos();
     rafraichirTransactions();
 }

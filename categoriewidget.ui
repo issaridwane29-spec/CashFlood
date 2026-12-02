@@ -35,13 +35,18 @@
       <widget class="QLabel" name="labelTitre">
        <property name="font">
         <font>
-         <pointsize>14</pointsize>
+         <family>Times New Roman</family>
+         <pointsize>16</pointsize>
          <weight>75</weight>
+         <italic>true</italic>
          <bold>true</bold>
         </font>
        </property>
        <property name="text">
-        <string>Mes Catégories</string>
+        <string>🧱 Mes Catégories</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
        </property>
       </widget>
      </item>
@@ -62,8 +67,10 @@
       <widget class="QLabel" name="labelCompteur">
        <property name="font">
         <font>
-         <pointsize>9</pointsize>
+         <family>Times New Roman</family>
+         <pointsize>14</pointsize>
          <weight>75</weight>
+         <italic>true</italic>
          <bold>true</bold>
         </font>
        </property>
@@ -85,15 +92,42 @@
         <property name="text">
          <string>ID</string>
         </property>
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
+          <weight>75</weight>
+          <italic>true</italic>
+          <bold>true</bold>
+         </font>
+        </property>
        </column>
        <column>
         <property name="text">
          <string>Nom</string>
         </property>
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
+          <weight>75</weight>
+          <italic>true</italic>
+          <bold>true</bold>
+         </font>
+        </property>
        </column>
        <column>
         <property name="text">
          <string>Couleur</string>
+        </property>
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
+          <weight>75</weight>
+          <italic>true</italic>
+          <bold>true</bold>
+         </font>
         </property>
        </column>
       </widget>
@@ -114,13 +148,19 @@
        </property>
        <property name="font">
         <font>
-         <pointsize>10</pointsize>
+         <family>Times New Roman</family>
+         <pointsize>15</pointsize>
          <weight>75</weight>
+         <italic>true</italic>
          <bold>true</bold>
+         <underline>true</underline>
         </font>
        </property>
        <property name="title">
         <string>Détails de la catégorie</string>
+       </property>
+       <property name="alignment">
+        <set>Qt::AlignCenter</set>
        </property>
        <layout class="QVBoxLayout" name="formLayout">
         <property name="spacing">
@@ -130,9 +170,12 @@
          <widget class="QLabel" name="labelNom">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
-            <weight>50</weight>
-            <bold>false</bold>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
+            <weight>75</weight>
+            <italic>true</italic>
+            <bold>true</bold>
+            <underline>true</underline>
            </font>
           </property>
           <property name="text">
@@ -144,9 +187,12 @@
          <widget class="QLineEdit" name="champNom">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>11</pointsize>
             <weight>50</weight>
+            <italic>true</italic>
             <bold>false</bold>
+            <underline>false</underline>
            </font>
           </property>
           <property name="placeholderText">
@@ -158,9 +204,12 @@
          <widget class="QLabel" name="labelCouleur">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
-            <weight>50</weight>
-            <bold>false</bold>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
+            <weight>75</weight>
+            <italic>true</italic>
+            <bold>true</bold>
+            <underline>true</underline>
            </font>
           </property>
           <property name="text">
@@ -178,9 +227,12 @@
           </property>
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>11</pointsize>
             <weight>75</weight>
+            <italic>true</italic>
             <bold>true</bold>
+            <underline>false</underline>
            </font>
           </property>
           <property name="text">
@@ -205,9 +257,12 @@
          <widget class="QPushButton" name="btnAjouter">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
             <weight>75</weight>
+            <italic>true</italic>
             <bold>true</bold>
+            <underline>false</underline>
            </font>
           </property>
           <property name="text">
@@ -219,9 +274,12 @@
          <widget class="QPushButton" name="btnModifier">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
             <weight>75</weight>
+            <italic>true</italic>
             <bold>true</bold>
+            <underline>false</underline>
            </font>
           </property>
           <property name="text">
@@ -233,9 +291,12 @@
          <widget class="QPushButton" name="btnSupprimer">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>12</pointsize>
             <weight>75</weight>
+            <italic>true</italic>
             <bold>true</bold>
+            <underline>false</underline>
            </font>
           </property>
           <property name="text">
@@ -247,10 +308,19 @@
          <widget class="QPushButton" name="btnReinitialiser">
           <property name="font">
            <font>
-            <pointsize>9</pointsize>
+            <family>Times New Roman</family>
+            <pointsize>14</pointsize>
             <weight>50</weight>
+            <italic>true</italic>
             <bold>false</bold>
+            <underline>false</underline>
            </font>
+          </property>
+          <property name="focusPolicy">
+           <enum>Qt::WheelFocus</enum>
+          </property>
+          <property name="autoFillBackground">
+           <bool>false</bool>
           </property>
           <property name="text">
            <string>Réinitialiser les champs</string>

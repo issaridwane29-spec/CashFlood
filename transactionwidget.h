@@ -26,6 +26,7 @@ public:
 
 public slots:
     void rafraichirTransactions();
+    void rechargerTout();
 
 signals:
     void transactionsModifiees();
@@ -33,6 +34,7 @@ signals:
 private slots:
     void onAjouterTransaction();
     void onReinitialiserFiltres();
+
 
 private:
     void rechargerFiltresCombos();

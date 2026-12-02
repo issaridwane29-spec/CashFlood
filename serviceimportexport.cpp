@@ -8,6 +8,12 @@
 #include <QDate>
 #include <QHash>
 #include <QtGlobal>
+#include <QSet>
+#include <QSqlDatabase>
+#include <QSqlQuery>
+#include <QSqlError>
+#include <QJsonParseError>
+
 #if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
 #include <QStringConverter>
 #endif
@@ -22,6 +28,10 @@ void configurerFluxUtf8(QTextStream &flux)
 #endif
 }
 
+/************************************************************
+ ============= ECHAPPER EN CSV ==========
+************************************************************/
+
 QString echapperCsv(const QString &champ)
 {
     QString copie = champ;
@@ -31,6 +41,10 @@ QString echapperCsv(const QString &champ)
     }
     return copie;
 }
+
+/************************************************************
+ ============= DECOUPER LES LIGNES EN CSV ==========
+************************************************************/
 
 QStringList decouperLigneCsv(const QString &ligne)
 {
@@ -58,6 +72,10 @@ QStringList decouperLigneCsv(const QString &ligne)
     return champs;
 }
 } // namespace
+
+/************************************************************
+ ============= EXPORTER LES TRANSACI£TIONS EN CSV ==========
+************************************************************/
 
 bool serviceImportExport::exporterTransactionsCsv(const QString &cheminFichier,
                                                   OperationDao &operationDao,
@@ -107,6 +125,10 @@ bool serviceImportExport::exporterTransactionsCsv(const QString &cheminFichier,
     fichier.close();
     return true;
 }
+
+/************************************************************
+ ============= IMPORTER LES TRANSACTIONS EN CSV ==========
+************************************************************/
 
 int serviceImportExport::importerTransactionsCsv(const QString &cheminFichier,
                                                OperationDao &operationDao,
@@ -192,6 +214,9 @@ int serviceImportExport::importerTransactionsCsv(const QString &cheminFichier,
     fichier.close();
     return importees;
 }
+/************************************************************
+ ============= EXPORTER UNE SAUVEGARDE EN JSON ==========
+************************************************************/
 
 bool serviceImportExport::exporterSauvegardeJson(const QString &cheminFichier,
                                                  CompteDao &compteDao,
@@ -268,4 +293,180 @@ bool serviceImportExport::exporterSauvegardeJson(const QString &cheminFichier,
     fichier.write(QJsonDocument(racine).toJson(QJsonDocument::Indented));
     fichier.close();
     return true;
+}
+
+/************************************************************
+ ============= IMPORTER UNE SAUVEGARDE EN JSON ==========
+************************************************************/
+
+int serviceImportExport::importerSauvegardeJson(const QString &cheminFichier, QString *erreur) const
+{
+    auto echec = [erreur](const QString &message) -> int {
+        if (erreur) *erreur = message;
+        return -1;
+    };
+
+    // ---------- 1. Lecture et validation (la base n'est pas touchée) ----------
+    QFile fichier(cheminFichier);
+    if (!fichier.open(QIODevice::ReadOnly)) {
+        return echec("Impossible d'ouvrir le fichier : " + fichier.errorString());
+    }
+    QJsonParseError parse;
+    const QJsonDocument doc = QJsonDocument::fromJson(fichier.readAll(), &parse);
+    fichier.close();
+    if (parse.error != QJsonParseError::NoError || !doc.isObject()) {
+        return echec("Fichier JSON invalide : " + parse.errorString());
+    }
+
+    const QJsonObject racine = doc.object();
+    if (racine.value("application").toString() != "Ca$hfl00d"
+        || !racine.value("comptes").isArray()
+        || !racine.value("categories").isArray()
+        || !racine.value("operations").isArray()) {
+        return echec("Ce fichier n'est pas une sauvegarde Ca$hfl00d.");
+    }
+
+    const QJsonArray arrComptes     = racine.value("comptes").toArray();
+    const QJsonArray arrCategories  = racine.value("categories").toArray();
+    const QJsonArray arrBudgets     = racine.value("budgets").toArray();
+    const QJsonArray arrOperations  = racine.value("operations").toArray();
+
+    QSet<int> idsComptes, idsCategories, idsBudgets;
+
+    for (const QJsonValue &v : arrComptes) {
+        const QJsonObject o = v.toObject();
+        const int id = o.value("id").toInt();
+        if (id <= 0 || idsComptes.contains(id)
+            || o.value("nom").toString().trimmed().isEmpty()
+            || o.value("type").toString().trimmed().isEmpty()) {
+            return echec("Sauvegarde invalide : un compte est incorrect.");
+        }
+        idsComptes.insert(id);
+    }
+    for (const QJsonValue &v : arrCategories) {
+        const QJsonObject o = v.toObject();
+        const int id = o.value("id").toInt();
+        if (id <= 0 || idsCategories.contains(id)
+            || o.value("nom").toString().trimmed().isEmpty()) {
+            return echec("Sauvegarde invalide : une catégorie est incorrecte.");
+        }
+        idsCategories.insert(id);
+    }
+    for (const QJsonValue &v : arrBudgets) {
+        const QJsonObject o = v.toObject();
+        const int id = o.value("id").toInt();
+        const QString periode = o.value("periode").toString();
+        if (id <= 0 || idsBudgets.contains(id)
+            || o.value("nom").toString().trimmed().isEmpty()
+            || o.value("plafond").toDouble() <= 0.0
+            || (periode != "hebdomadaire" && periode != "mensuel" && periode != "annuel")) {
+            return echec("Sauvegarde invalide : un budget est incorrect.");
+        }
+        idsBudgets.insert(id);
+    }
+    for (const QJsonValue &v : arrOperations) {
+        const QJsonObject o = v.toObject();
+        const QString type = o.value("type").toString();
+        if ((type != "revenu" && type != "depense")
+            || o.value("montant").toDouble() <= 0.0
+            || !QDate::fromString(o.value("date").toString(), Qt::ISODate).isValid()
+            || !idsComptes.contains(o.value("idCompte").toInt())) {
+            return echec("Sauvegarde invalide : une transaction est incorrecte.");
+        }
+    }
+
+    // ---------- 2. Remplacement des données dans UNE transaction ----------
+    QSqlDatabase db = QSqlDatabase::database();
+    if (!db.isOpen()) {
+        return echec("La base de données n'est pas ouverte.");
+    }
+    if (!db.transaction()) {
+        return echec(db.lastError().text());
+    }
+    auto annuler = [&](const QString &message) -> int {
+        db.rollback();
+        return echec(message);
+    };
+
+    const QStringList tables = {"budget_categorie", "budget", "operation", "categorie", "compte"};
+    for (const QString &table : tables) {
+        QSqlQuery vider(db);
+        if (!vider.exec("DELETE FROM " + table)) {
+            return annuler(vider.lastError().text());
+        }
+    }
+    QSqlQuery sequences(db);
+    sequences.exec("DELETE FROM sqlite_sequence");   // les identifiants repartent proprement
+
+    QSqlQuery q(db);
+
+    q.prepare("INSERT INTO compte (idcmpt, nomcmpt, typecmpt, soldeinitial, ordreaffichage) "
+              "VALUES (:id, :nom, :type, :solde, :ordre)");
+    for (const QJsonValue &v : arrComptes) {
+        const QJsonObject o = v.toObject();
+        q.bindValue(":id", o.value("id").toInt());
+        q.bindValue(":nom", o.value("nom").toString().trimmed());
+        q.bindValue(":type", o.value("type").toString().trimmed());
+        q.bindValue(":solde", o.value("soldeInitial").toDouble());
+        q.bindValue(":ordre", o.value("ordre").toInt());
+        if (!q.exec()) return annuler("Compte : " + q.lastError().text());
+    }
+
+    q.prepare("INSERT INTO categorie (idcat, nomcat, couleur) VALUES (:id, :nom, :couleur)");
+    for (const QJsonValue &v : arrCategories) {
+        const QJsonObject o = v.toObject();
+        QString couleur = o.value("couleur").toString();
+        if (couleur.isEmpty()) couleur = "#888888";
+        q.bindValue(":id", o.value("id").toInt());
+        q.bindValue(":nom", o.value("nom").toString().trimmed());
+        q.bindValue(":couleur", couleur);
+        if (!q.exec()) return annuler("Catégorie : " + q.lastError().text());
+    }
+
+    for (const QJsonValue &v : arrBudgets) {
+        const QJsonObject o = v.toObject();
+        const int idBudget = o.value("id").toInt();
+
+        q.prepare("INSERT INTO budget (idbud, nombud, plafond, periode) "
+                  "VALUES (:id, :nom, :plafond, :periode)");
+        q.bindValue(":id", idBudget);
+        q.bindValue(":nom", o.value("nom").toString().trimmed());
+        q.bindValue(":plafond", o.value("plafond").toDouble());
+        q.bindValue(":periode", o.value("periode").toString());
+        if (!q.exec()) return annuler("Budget : " + q.lastError().text());
+
+        QSet<int> dejaLiees;
+        for (const QJsonValue &c : o.value("categories").toArray()) {
+            const int idCat = c.toInt();
+            if (!idsCategories.contains(idCat) || dejaLiees.contains(idCat)) continue;
+            dejaLiees.insert(idCat);
+
+            q.prepare("INSERT INTO budget_categorie (idbud, idcat) VALUES (:bud, :cat)");
+            q.bindValue(":bud", idBudget);
+            q.bindValue(":cat", idCat);
+            if (!q.exec()) return annuler("Budget/catégorie : " + q.lastError().text());
+        }
+    }
+
+    q.prepare("INSERT INTO operation (idope, idcmpt, idcat, typeope, montant, dateope, description) "
+              "VALUES (:id, :cmpt, :cat, :type, :montant, :date, :desc)");
+    for (const QJsonValue &v : arrOperations) {
+        const QJsonObject o = v.toObject();
+        const int idCat = o.value("idCategorie").toInt();
+        const QDate date = QDate::fromString(o.value("date").toString(), Qt::ISODate);
+
+        q.bindValue(":id", o.value("id").toInt());
+        q.bindValue(":cmpt", o.value("idCompte").toInt());
+        q.bindValue(":cat", idsCategories.contains(idCat) ? QVariant(idCat) : QVariant());
+        q.bindValue(":type", o.value("type").toString());
+        q.bindValue(":montant", o.value("montant").toDouble());
+        q.bindValue(":date", date.toString(Qt::ISODate));
+        q.bindValue(":desc", o.value("description").toString());
+        if (!q.exec()) return annuler("Transaction : " + q.lastError().text());
+    }
+
+    if (!db.commit()) {
+        return annuler(db.lastError().text());
+    }
+    return arrOperations.size();
 }

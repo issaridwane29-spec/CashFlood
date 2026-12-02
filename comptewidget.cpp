@@ -63,9 +63,11 @@ void CompteWidget::rafraichirComptes()
     const QList<Compte> comptes = m_compteDao->lister();
     ui->tableGestionCompte->setRowCount(0);
 
+    double total = 0.0;
     for (int i = 0; i < comptes.size(); ++i) {
         const Compte &cpt = comptes.at(i);
         const double soldeActuel = m_compteService.calculerSoldeActuel(cpt);
+        total += soldeActuel;
 
         ui->tableGestionCompte->insertRow(i);
 
@@ -95,7 +97,6 @@ void CompteWidget::rafraichirComptes()
         ui->tableGestionCompte->setItem(i, 3, itemSoldeActuel);
     }
 
-    const double total = m_compteService.calculerSoldeTotal(comptes);
     ui->labelSoldeTotal->setText(
         QString("💰 Solde Total :  %1").arg(QString::number(total, 'f', 2))
     );
@@ -139,6 +140,7 @@ void CompteWidget::onNouveauCompte()
             return;
         }
         rafraichirComptes();
+        emit comptesModifies();
     }
 }
 
@@ -178,6 +180,7 @@ void CompteWidget::onModifierCompte()
             return;
         }
         rafraichirComptes();
+        emit onModifierCompte();
     }
 }
 
@@ -207,6 +210,7 @@ void CompteWidget::onSupprimerCompte()
             return;
         }
         rafraichirComptes();
+        emit comptesModifies();
     }
 }
 
@@ -232,21 +236,12 @@ void CompteWidget::onMonterCompte()
         return;
     }
 
-    const int ordreTemp = c1.ordre();
-    c1.setOrdre(c2.ordre());
-    c2.setOrdre(ordreTemp);
-
-    const QString err1 = Validateur::validerCompte(c1);
-    const QString err2 = Validateur::validerCompte(c2);
-    if (!err1.isEmpty() || !err2.isEmpty()) {
-        QMessageBox::warning(this, "Validation", !err1.isEmpty() ? err1 : err2);
+    if (!m_compteService.echangerOrdre(c1, c2)) {
+        QMessageBox::warning(this, "Réorganisation", m_compteService.derniereErreur());
         return;
     }
-
-    if (m_compteDao->modifier(c1) && m_compteDao->modifier(c2)) {
-        rafraichirComptes();
-        ui->tableGestionCompte->selectRow(row - 1);
-    }
+    rafraichirComptes();
+    ui->tableGestionCompte->selectRow(row - 1);
 }
 
 void CompteWidget::onDescendreCompte()
@@ -271,19 +266,10 @@ void CompteWidget::onDescendreCompte()
         return;
     }
 
-    const int ordreTemp = c1.ordre();
-    c1.setOrdre(c2.ordre());
-    c2.setOrdre(ordreTemp);
-
-    const QString err1 = Validateur::validerCompte(c1);
-    const QString err2 = Validateur::validerCompte(c2);
-    if (!err1.isEmpty() || !err2.isEmpty()) {
-        QMessageBox::warning(this, "Validation", !err1.isEmpty() ? err1 : err2);
+    if (!m_compteService.echangerOrdre(c1, c2)) {
+        QMessageBox::warning(this, "Réorganisation", m_compteService.derniereErreur());
         return;
     }
-
-    if (m_compteDao->modifier(c1) && m_compteDao->modifier(c2)) {
-        rafraichirComptes();
-        ui->tableGestionCompte->selectRow(row + 1);
-    }
+    rafraichirComptes();
+    ui->tableGestionCompte->selectRow(row + 1);
 }

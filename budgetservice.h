@@ -42,18 +42,11 @@ public:
     QList<DepenseCategorie> depensesParCategorie(const QString &periode) const;
     QString derniereErreur() const;
 
-    /*--- API ajoutée (utilisée par l’UI) -----------------------------------*/
-    /// Renvoie le plafond du budget identifié par *budgetId*.
     double plafondBudget(int budgetId) const;
-
-    /// Retourne true si les dépenses dépassent le plafond.
-    /// Si *excess* n’est pas nullptr, la différence (total‑plafond) y est stockée.
     bool isOverLimit(int budgetId, double *excess = nullptr) const;
 
-private:
-    /*--- méthodes d’aide (non exposées) ----------------------------------*/
-    bool fetchBudget(int id, Budget &outBudget) const;   // uniquement interne
 
+private:
     /*--- membres ----------------------------------------------------------*/
     QString m_connectionName;          // nom de la connexion SQLite (ou vide)
     mutable QString m_derniereErreur; // texte d’erreur mis à jour dans les const

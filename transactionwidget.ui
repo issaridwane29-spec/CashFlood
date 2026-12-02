@@ -37,7 +37,7 @@
      <property name="font">
       <font>
        <family>Times New Roman</family>
-       <pointsize>15</pointsize>
+       <pointsize>18</pointsize>
        <weight>75</weight>
        <bold>true</bold>
       </font>
@@ -66,7 +66,8 @@
      </property>
      <property name="font">
       <font>
-       <pointsize>10</pointsize>
+       <family>Times New Roman</family>
+       <pointsize>13</pointsize>
        <weight>75</weight>
        <italic>true</italic>
        <bold>true</bold>
@@ -86,6 +87,15 @@
         </property>
         <item row="0" column="0">
          <widget class="QLineEdit" name="lineRecherche">
+          <property name="font">
+           <font>
+            <family>Times New Roman</family>
+            <pointsize>11</pointsize>
+            <weight>75</weight>
+            <italic>true</italic>
+            <bold>true</bold>
+           </font>
+          </property>
           <property name="readOnly">
            <bool>false</bool>
           </property>
@@ -100,7 +110,8 @@
            <widget class="QComboBox" name="comboFiltreType">
             <property name="font">
              <font>
-              <pointsize>10</pointsize>
+              <family>Times New Roman</family>
+              <pointsize>11</pointsize>
               <weight>50</weight>
               <italic>false</italic>
               <bold>false</bold>
@@ -127,7 +138,8 @@
            <widget class="QComboBox" name="comboFiltreCompte">
             <property name="font">
              <font>
-              <pointsize>10</pointsize>
+              <family>Times New Roman</family>
+              <pointsize>11</pointsize>
               <weight>50</weight>
               <italic>false</italic>
               <bold>false</bold>
@@ -149,7 +161,8 @@
            <widget class="QComboBox" name="comboFilreCategorie">
             <property name="font">
              <font>
-              <pointsize>10</pointsize>
+              <family>Times New Roman</family>
+              <pointsize>11</pointsize>
               <weight>50</weight>
               <italic>false</italic>
               <bold>false</bold>
@@ -175,7 +188,8 @@
            <widget class="QDateEdit" name="dateDebut">
             <property name="font">
              <font>
-              <pointsize>10</pointsize>
+              <family>Times New Roman</family>
+              <pointsize>11</pointsize>
               <weight>50</weight>
               <italic>false</italic>
               <bold>false</bold>
@@ -190,7 +204,8 @@
            <widget class="QDateEdit" name="dateFin">
             <property name="font">
              <font>
-              <pointsize>10</pointsize>
+              <family>Times New Roman</family>
+              <pointsize>11</pointsize>
               <weight>50</weight>
               <italic>false</italic>
               <bold>false</bold>
@@ -203,22 +218,23 @@
           </item>
          </layout>
         </item>
-        <item row="3" column="0">
-         <widget class="QPushButton" name="BtnReset">
-          <property name="font">
-           <font>
-            <pointsize>11</pointsize>
-            <weight>75</weight>
-            <italic>false</italic>
-            <bold>true</bold>
-           </font>
-          </property>
-          <property name="text">
-           <string>♻️  Rénitialiser</string>
-          </property>
-         </widget>
-        </item>
        </layout>
+      </item>
+      <item row="1" column="0">
+       <widget class="QPushButton" name="BtnReset">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>14</pointsize>
+          <weight>75</weight>
+          <italic>false</italic>
+          <bold>true</bold>
+         </font>
+        </property>
+        <property name="text">
+         <string>♻️  Rénitialiser</string>
+        </property>
+       </widget>
       </item>
      </layout>
     </widget>
@@ -233,7 +249,8 @@
      </property>
      <property name="font">
       <font>
-       <pointsize>10</pointsize>
+       <family>Times New Roman</family>
+       <pointsize>13</pointsize>
        <weight>75</weight>
        <italic>true</italic>
        <bold>true</bold>
@@ -262,6 +279,7 @@
         </property>
         <property name="font">
          <font>
+          <family>Times New Roman</family>
           <pointsize>10</pointsize>
           <weight>75</weight>
           <italic>false</italic>
@@ -275,40 +293,112 @@
          <property name="text">
           <string>Type</string>
          </property>
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+           <weight>75</weight>
+           <italic>true</italic>
+           <bold>true</bold>
+          </font>
+         </property>
         </column>
         <column>
          <property name="text">
           <string>Compte</string>
+         </property>
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+           <weight>75</weight>
+           <italic>true</italic>
+           <bold>true</bold>
+          </font>
          </property>
         </column>
         <column>
          <property name="text">
           <string>Catégorie</string>
          </property>
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+           <weight>75</weight>
+           <italic>true</italic>
+           <bold>true</bold>
+          </font>
+         </property>
         </column>
         <column>
          <property name="text">
           <string>Description</string>
+         </property>
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+           <weight>75</weight>
+           <italic>true</italic>
+           <bold>true</bold>
+          </font>
          </property>
         </column>
         <column>
          <property name="text">
           <string>Montant</string>
          </property>
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+           <weight>75</weight>
+           <italic>true</italic>
+           <bold>true</bold>
+          </font>
+         </property>
         </column>
         <column>
          <property name="text">
           <string>Date</string>
+         </property>
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+           <weight>75</weight>
+           <italic>true</italic>
+           <bold>true</bold>
+          </font>
          </property>
         </column>
         <column>
          <property name="text">
           <string>Modifier</string>
          </property>
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+           <weight>75</weight>
+           <italic>true</italic>
+           <bold>true</bold>
+          </font>
+         </property>
         </column>
         <column>
          <property name="text">
           <string>Supprimer</string>
+         </property>
+         <property name="font">
+          <font>
+           <family>Times New Roman</family>
+           <pointsize>12</pointsize>
+           <weight>75</weight>
+           <italic>true</italic>
+           <bold>true</bold>
+          </font>
          </property>
         </column>
        </widget>
@@ -317,7 +407,8 @@
        <widget class="QPushButton" name="BtnAjouterTransaction">
         <property name="font">
          <font>
-          <pointsize>11</pointsize>
+          <family>Times New Roman</family>
+          <pointsize>16</pointsize>
           <weight>75</weight>
           <italic>true</italic>
           <bold>true</bold>

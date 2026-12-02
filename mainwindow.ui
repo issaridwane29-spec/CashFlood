@@ -149,7 +149,7 @@
              <property name="font">
               <font>
                <family>Times New Roman</family>
-               <pointsize>14</pointsize>
+               <pointsize>20</pointsize>
                <weight>75</weight>
                <bold>true</bold>
               </font>
@@ -180,7 +180,7 @@
               <property name="font">
                <font>
                 <family>Times New Roman</family>
-                <pointsize>18</pointsize>
+                <pointsize>20</pointsize>
                 <weight>75</weight>
                 <bold>true</bold>
                </font>
@@ -208,7 +208,7 @@
               <property name="font">
                <font>
                 <family>Times New Roman</family>
-                <pointsize>18</pointsize>
+                <pointsize>20</pointsize>
                 <weight>75</weight>
                 <bold>true</bold>
                </font>
@@ -236,7 +236,7 @@
               <property name="font">
                <font>
                 <family>Times New Roman</family>
-                <pointsize>18</pointsize>
+                <pointsize>20</pointsize>
                 <weight>75</weight>
                 <bold>true</bold>
                </font>
@@ -264,7 +264,7 @@
               <property name="font">
                <font>
                 <family>Times New Roman</family>
-                <pointsize>18</pointsize>
+                <pointsize>20</pointsize>
                 <weight>75</weight>
                 <bold>true</bold>
                </font>
@@ -305,7 +305,7 @@
               <property name="font">
                <font>
                 <family>Times New Roman</family>
-                <pointsize>18</pointsize>
+                <pointsize>20</pointsize>
                 <weight>75</weight>
                 <bold>true</bold>
                </font>
@@ -339,7 +339,7 @@
               <property name="font">
                <font>
                 <family>Times New Roman</family>
-                <pointsize>18</pointsize>
+                <pointsize>20</pointsize>
                 <weight>75</weight>
                 <bold>true</bold>
                </font>

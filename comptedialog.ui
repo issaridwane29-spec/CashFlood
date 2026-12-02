@@ -36,7 +36,8 @@
    </property>
    <property name="font">
     <font>
-     <pointsize>12</pointsize>
+     <family>Times New Roman</family>
+     <pointsize>15</pointsize>
      <weight>75</weight>
      <italic>true</italic>
      <bold>true</bold>
@@ -62,10 +63,12 @@
        <widget class="QLabel" name="labelNom_Compte">
         <property name="font">
          <font>
-          <pointsize>9</pointsize>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
           <weight>75</weight>
           <italic>true</italic>
           <bold>true</bold>
+          <underline>true</underline>
          </font>
         </property>
         <property name="text">
@@ -77,10 +80,12 @@
        <widget class="QLabel" name="labelType_Compte">
         <property name="font">
          <font>
-          <pointsize>9</pointsize>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
           <weight>75</weight>
           <italic>true</italic>
           <bold>true</bold>
+          <underline>true</underline>
          </font>
         </property>
         <property name="text">
@@ -92,10 +97,12 @@
        <widget class="QLabel" name="labelSoldeInitial">
         <property name="font">
          <font>
-          <pointsize>9</pointsize>
+          <family>Times New Roman</family>
+          <pointsize>12</pointsize>
           <weight>75</weight>
           <italic>true</italic>
           <bold>true</bold>
+          <underline>true</underline>
          </font>
         </property>
         <property name="text">
@@ -109,16 +116,28 @@
      <layout class="QVBoxLayout" name="verticalLayoutInput">
       <item>
        <widget class="QLineEdit" name="lineEditNom_Compte">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>11</pointsize>
+         </font>
+        </property>
         <property name="text">
          <string/>
         </property>
         <property name="placeholderText">
-         <string>Ets Eat food</string>
+         <string>Ets eat-food</string>
         </property>
        </widget>
       </item>
       <item>
        <widget class="QComboBox" name="comboTypeCompte">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>11</pointsize>
+         </font>
+        </property>
         <item>
          <property name="text">
           <string>Espèces</string>
@@ -133,6 +152,12 @@
       </item>
       <item>
        <widget class="QDoubleSpinBox" name="spinSoldeInitial">
+        <property name="font">
+         <font>
+          <family>Times New Roman</family>
+          <pointsize>11</pointsize>
+         </font>
+        </property>
         <property name="decimals">
          <number>3</number>
         </property>
@@ -153,8 +178,8 @@
     <rect>
      <x>9</x>
      <y>9</y>
-     <width>331</width>
-     <height>29</height>
+     <width>351</width>
+     <height>38</height>
     </rect>
    </property>
    <layout class="QHBoxLayout" name="horizontalLayoutTitle">
@@ -162,7 +187,7 @@
      <widget class="QLabel" name="labelIco">
       <property name="font">
        <font>
-        <pointsize>15</pointsize>
+        <pointsize>20</pointsize>
         <weight>75</weight>
         <bold>true</bold>
        </font>
@@ -179,7 +204,8 @@
      <widget class="QLabel" name="labelTitle">
       <property name="font">
        <font>
-        <pointsize>12</pointsize>
+        <family>Times New Roman</family>
+        <pointsize>16</pointsize>
         <weight>75</weight>
         <italic>true</italic>
         <bold>true</bold>
@@ -187,7 +213,7 @@
        </font>
       </property>
       <property name="text">
-       <string>Ajouter / Modifier un Compte </string>
+       <string>Ajouter / Modifier un Compte</string>
       </property>
       <property name="alignment">
        <set>Qt::AlignCenter</set>

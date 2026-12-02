@@ -6,6 +6,7 @@
 #include <QMessageBox>
 #include <QProgressBar>
 #include <QTableWidgetItem>
+#include <QSet>
 
 BudgetWidget::BudgetWidget(QWidget *parent) :
     QWidget(parent),
@@ -80,6 +81,7 @@ void BudgetWidget::rafraichirBudgets()
     }
 
     const QString filtre = ui->comboFiltrePeriode->currentData().toString();
+    const bool periodeUnique = (filtre != "tous");
     const QList<Budget> tous = m_budgetDao->lister();
 
     QList<Budget> filtres;
@@ -99,7 +101,7 @@ void BudgetWidget::rafraichirBudgets()
         const SuiviBudget suivi = m_budgetService.calculerSuivi(b);
 
         totalPlafond += b.plafond();
-        totalDepense += suivi.depense;
+
 
         QTableWidgetItem *idItem = new QTableWidgetItem(QString::number(b.id()));
         idItem->setTextAlignment(Qt::AlignCenter);
@@ -149,13 +151,27 @@ void BudgetWidget::rafraichirBudgets()
         ui->tableBudgets->setCellWidget(i, 5, barre);
     }
 
-    const double totalReste = totalPlafond - totalDepense;
-    ui->labelResume->setText(
-        QString("Plafond total : %1 FCFA   |   Dépensé : %2 FCFA   |   Reste : %3 FCFA")
-            .arg(totalPlafond, 0, 'f', 0)
-            .arg(totalDepense, 0, 'f', 0)
-            .arg(totalReste, 0, 'f', 0)
-    );
+    if (periodeUnique) {
+        QSet<int> categoriesDesBudgets;
+        for (const Budget &b : filtres)
+            for (int idCat : b.categories())
+                categoriesDesBudgets.insert(idCat);
+
+        for (const DepenseCategorie &d : m_budgetService.depensesParCategorie(filtre))
+            if (categoriesDesBudgets.contains(d.idCategorie))
+                totalDepense += d.totalDepense;
+    }
+
+    if (periodeUnique) {
+        const double totalReste = totalPlafond - totalDepense;
+        ui->labelResume->setText(
+            QString("Plafond total : %1 FCFA   |   Dépensé : %2 FCFA   |   Reste : %3 FCFA")
+                .arg(totalPlafond, 0, 'f', 0)
+                .arg(totalDepense, 0, 'f', 0)
+                .arg(totalReste, 0, 'f', 0));
+    } else {
+        ui->labelResume->setText("Choisissez une période pour afficher les totaux.");
+    }
 }
 
 int BudgetWidget::idBudgetSelectionne(int *ligneCourante) const

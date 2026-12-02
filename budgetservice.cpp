@@ -4,7 +4,6 @@
 #include <QSqlQuery>
 #include "budgetdao.h"
 #include "operationdao.h"
-#include "operationservice.h"
 #include <QSqlError>
 #include <QVariant>
 #include <QDebug>
@@ -17,7 +16,8 @@ BudgetService::BudgetService(const QString &connectionName)
 QString BudgetService::conditionPeriodeSql(const QString &periode) const
 {
     if (periode == "hebdomadaire") {
-        return "strftime('%Y-%W', o.dateope) = strftime('%Y-%W', 'now', 'localtime')";
+        return "o.dateope >= date('now','localtime','weekday 0','-6 days') "
+               "AND o.dateope <= date('now','localtime','weekday 0')";
     }
     if (periode == "annuel") {
         return "strftime('%Y', o.dateope) = strftime('%Y', 'now', 'localtime')";
@@ -147,42 +147,6 @@ QString BudgetService::derniereErreur() const
     return m_derniereErreur;
 }
 
-bool BudgetService::fetchBudget(int id, Budget &outBudget) const
-{
-    QSqlDatabase db = m_connectionName.isEmpty()
-                     ? QSqlDatabase::database()
-                     : QSqlDatabase::database(m_connectionName);
-
-    if (!db.isOpen()) {
-        m_derniereErreur = "La base de données n’est pas ouverte.";
-        return false;
-    }
-
-    QSqlQuery q(db);
-    q.prepare(
-        "SELECT id, nom, plafond, periode "
-        "FROM budget "
-        "WHERE id = :id");
-    q.bindValue(":id", id);
-
-    if (!q.exec()) {
-        m_derniereErreur = q.lastError().text();
-        return false;
-    }
-    if (!q.next()) {
-        m_derniereErreur = QStringLiteral("Budget id %1 introuvable.").arg(id);
-        return false;
-    }
-
-    outBudget = Budget(
-        q.value(0).toInt(),
-        q.value(1).toString(),
-        q.value(2).toDouble(),
-        q.value(3).toString(),
-        {});
-    return true;
-}
-
 double BudgetService::plafondBudget(int budgetId) const
 {
     BudgetDao dao;
@@ -201,23 +165,12 @@ bool BudgetService::isOverLimit(int budgetId, double *excess) const
     Budget budget;
     if (!dao.trouver(budgetId, budget)) {
         if (excess) *excess = 0.0;
-        m_derniereErreur = QStringLiteral("Budget id %1 introuvable.")
-                               .arg(budgetId);
+        m_derniereErreur = QStringLiteral("Budget id %1 introuvable.").arg(budgetId);
         return false;
     }
 
-    const QString erreurValidation = Validateur::validerBudget(budget);
-    if (!erreurValidation.isEmpty()) {
-        if (excess) *excess = 0.0;
-        m_derniereErreur = erreurValidation;
-        return false;
-    }
-
-    double totalDepenses = OperationService::instance()
-                              .totalAmountForBudget(budgetId);
-
-    bool over = totalDepenses > budget.plafond();
+    const SuiviBudget suivi = calculerSuivi(budget);
     if (excess)
-        *excess = over ? (totalDepenses - budget.plafond()) : 0.0;
-    return over;
+        *excess = suivi.depasse ? (suivi.depense - budget.plafond()) : 0.0;
+    return suivi.depasse;
 }

@@ -16,6 +16,7 @@
 #include "budgetwidget.h"
 #include "categoriewidget.h"
 #include "serviceimportexport.h"
+#include "parametrewidget.h"
 
 QT_BEGIN_NAMESPACE
 namespace Ui { class MainWindow; }
@@ -36,8 +37,8 @@ private:
     void configurerTableauTransactions();
     void mettreAJourMenuLateral();
     void afficherPagePrincipale(int indexPage);
-    void initialiserPageParametres();
     void actualiserStatsCategoriesEtBudgets(QWidget *conteneurAccueil, const QString &couleurNeutre, const QString &couleurAlerte);
+    void rafraichirToutesLesPages();
 
     enum Page {
             PageAccueil,       // 0
@@ -52,7 +53,6 @@ private:
     QStackedWidget *m_stackPages = nullptr;
 
     QWidget *m_accueilWidget = nullptr;
-    QWidget *m_parametresWidget = nullptr;
     CompteDao m_compteDao;
     OperationDao m_operationDao;
     CategorieDao m_categorieDao;
@@ -62,6 +62,7 @@ private:
 
     CompteWidget *m_compteWidget = nullptr;
     TransactionWidget *m_transactionWidget = nullptr;
+    ParametreWidget *m_parametreWidget = nullptr;
 
     bool m_menuEtendu = false;
     int m_progression = 0;
