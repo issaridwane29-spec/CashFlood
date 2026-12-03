@@ -10,6 +10,8 @@ int main(int argc, char *argv[])
 {
     QApplication a(argc, argv);
 
+    a.setWindowIcon(QIcon(":/icons/faviconCashflood.svg"));
+
     // Nécessaire AVANT writableLocation : le nom détermine le dossier créé
     QCoreApplication::setOrganizationName("Cashflood");
     QCoreApplication::setApplicationName("Cashflood");

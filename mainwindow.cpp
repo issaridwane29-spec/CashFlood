@@ -18,6 +18,9 @@
 #include <QPropertyAnimation>
 #include <QGraphicsOpacityEffect>
 #include <QInputDialog>
+#include <QSettings>
+#include <QFont>
+#include <QColor>
 
 MainWindow::MainWindow(QWidget *parent)
     : QMainWindow(parent)
@@ -29,7 +32,6 @@ MainWindow::MainWindow(QWidget *parent)
     initialiserNavigationPrincipale();
     mettreAJourMenuLateral();
     initialiserEcranDemarrage();
-    initialiserPageAccueil();
 }
 
 void MainWindow::configurerTableauTransactions()
@@ -224,6 +226,10 @@ void MainWindow::initialiserNavigationPrincipale()
         });
     }
 
+    if (ui->pushBtnZoom) {
+        connect(ui->pushBtnZoom, &QPushButton::clicked, this, &MainWindow::basculerZoom);
+    }
+
     afficherPagePrincipale(PageAccueil);
 }
 /************************************************************
@@ -243,18 +249,24 @@ void MainWindow::afficherPagePrincipale(int indexPage)
 
 void MainWindow::mettreAJourMenuLateral()
 {
-    const int largeurMenu = m_menuEtendu ? 135 : 52;
-    if (ui->frameMenu) {
-        ui->frameMenu->setMinimumWidth(largeurMenu);
-        ui->frameMenu->setMaximumWidth(largeurMenu);
-    }
-
     struct ConfigBouton {
         QPushButton *bouton;
         QString emoji;
         QString libelle;
         QString infobulle;
     };
+
+    int largeurMenu = 52;
+    if (m_menuEtendu) {
+        // Base de 135 px à 10 pt, élargie automatiquement si m_taillePolicePt augmente (ex. 12 pt ou 14 pt)
+        const int bonusZoom = qMax(0, (m_taillePolicePt - 10) * 14);
+        largeurMenu = 135 + bonusZoom;
+    }
+
+    if (ui->frameMenu) {
+        ui->frameMenu->setMinimumWidth(largeurMenu);
+        ui->frameMenu->setMaximumWidth(largeurMenu);
+    }
 
     const QList<ConfigBouton> boutons = {
         { ui->pushBtnMenu,        "☰",  "Menu",         "Déplier / réduire le menu" },
@@ -263,12 +275,14 @@ void MainWindow::mettreAJourMenuLateral()
         { ui->pushBtnCategorie,   "🧱", "Catégories",   "Catégories" },
         { ui->pushBtnBudget,      "💰", "Budgets",      "Budgets" },
         { ui->pushBtnTheme,       "💡", "Thème",        "Thème clair / sombre" },
-        { ui->pushBtnSeeting,     "⚙️", "Paramètres",   "Paramètres" }
+        { ui->pushBtnSeeting,     "⚙️", "Paramètres",   "Paramètres" },
+        { ui->pushBtnZoom,        "🔍", "Zoom",         "Ajuster la taille du texte (100% / 120% / 140%)" }
     };
 
     const QString couleurTexte  = m_themeSombre ? "#f8fafc" : "#111827";
     const QString fondBouton    = m_themeSombre ? "#1e293b" : "#ffffff";
     const QString bordureBouton = m_themeSombre ? "#475569" : "#cbd5e1";
+    const QString accentHex     = m_couleurAccent.isEmpty() ? "#2563eb" : m_couleurAccent;
 
     for (const auto &item : boutons) {
         if (!item.bouton) {
@@ -286,12 +300,15 @@ void MainWindow::mettreAJourMenuLateral()
         item.bouton->setText(texteAffiche);
         item.bouton->setToolTip(item.infobulle);
         item.bouton->setStyleSheet(
-            QString("QPushButton { text-align: %1; padding: 6px %2px; font-size: 12px; color: %3; background-color: %4; border: 1px solid %5; border-radius: 6px; }")
+            QString("QPushButton { font-family: 'Times New Roman'; font-size: %1pt; text-align: %2; padding: 6px %3px; color: %4; background-color: %5; border: 1px solid %6; border-radius: 6px; }"
+                    "QPushButton:hover { border-color: %7; }")
+                .arg(m_taillePolicePt)
                 .arg(m_menuEtendu ? "left" : "center")
                 .arg(m_menuEtendu ? 8 : 4)
                 .arg(couleurTexte)
                 .arg(fondBouton)
                 .arg(bordureBouton)
+                .arg(accentHex)
         );
     }
 }
@@ -307,6 +324,16 @@ void MainWindow::initialiserEcranDemarrage()
         ui->progressBar->setRange(0, 100);
         ui->progressBar->setValue(0);
     }
+
+    if (ui->interfaceStart && !m_iconeDemarrage) {
+            m_iconeDemarrage = new IconeRotativeWidget(":/icons/faviconCashflood.svg", 110, ui->interfaceStart);
+
+            if (auto *layoutStart = qobject_cast<QVBoxLayout *>(ui->interfaceStart->layout())) {
+                const int indexInsertion = qMin(2, layoutStart->count());
+                layoutStart->insertWidget(indexInsertion, m_iconeDemarrage, 0, Qt::AlignHCenter);
+                layoutStart->setAlignment(m_iconeDemarrage, Qt::AlignHCenter);
+            }
+        }
 
     if (ui->stackedWidget && ui->interfaceStart) {
         ui->stackedWidget->setCurrentWidget(ui->interfaceStart);
@@ -326,8 +353,7 @@ void MainWindow::initialiserEcranDemarrage()
             QTimer::singleShot(600, this, [this]() {
                 if (ui->stackedWidget && ui->interfaceHome) {
                     ui->stackedWidget->setCurrentWidget(ui->interfaceHome);
-                    initialiserPageAccueil();
-                    afficherPagePrincipale(PageAccueil);
+                    afficherPagePrincipale(0);
                 }
             });
         }
@@ -344,44 +370,70 @@ void MainWindow::appliquerTheme(bool sombre)
 {
     m_themeSombre = sombre;
 
+    const QColor accentColor(m_couleurAccent);
+    const QString accentHex = accentColor.name();
+    const QString accentHoverHex = accentColor.darker(115).name();
+    const QString accentClairBg = sombre
+        ? accentColor.darker(320).name()
+        : accentColor.lighter(185).name();
+    const QString accentTexte = sombre
+        ? accentColor.lighter(165).name()
+        : accentColor.darker(135).name();
+
+    const int ptBase = m_taillePolicePt;
+    const int ptTitre = ptBase + 8;
+    const int ptSousTitre = ptBase + 2;
+    const int ptPetit = qMax(8, ptBase - 1);
+
     const QString qssApp = sombre
         ? QString(
-            "QMainWindow, QWidget, QDialog, QMessageBox { background-color: #0f172a; color: #f1f5f9; }"
+            "QMainWindow, QWidget, QDialog, QMessageBox { font-family: 'Times New Roman'; font-size: %1pt; background-color: #0f172a; color: #f1f5f9; }"
             "QFrame#frameMenu { background-color: #111827; border-right: 1px solid #1e293b; }"
             "QFrame#frameContent, QFrame#frameCenter { background-color: #0f172a; }"
-            "QGroupBox { background-color: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; margin-top: 8px; padding-top: 8px; }"
+            "QGroupBox { background-color: #121212; color: #f8fafc; border: 1px solid #334155; border-radius: 8px; margin-top: 8px; padding-top: 8px; }"
             "QLineEdit, QComboBox, QDateEdit, QDoubleSpinBox, QSpinBox, QTextEdit { background-color: #0f172a; color: #f8fafc; border: 1px solid #475569; border-radius: 5px; padding: 4px 6px; }"
-            "QComboBox QAbstractItemView { background-color: #1e293b; color: #f8fafc; selection-background-color: #2563eb; }"
-            "QPushButton { background-color: #1e293b; color: #f8fafc; border: 1px solid #475569; border-radius: 6px; padding: 5px 8px; }"
-            "QPushButton:hover { background-color: #334155; }"
-            "QTableWidget { background-color: #1e293b; color: #f1f5f9; gridline-color: #334155; border: 1px solid #334155; }"
+            "QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus, QTextEdit:focus { border: 1px solid %2; }"
+            "QComboBox QAbstractItemView { background-color: #1e293b; color: #f8fafc; selection-background-color: %2; }"
+            "QPushButton { background-color: #1e293b; color: #f8fafc; border: 1.5px solid #475569; border-radius: 7.5px; padding: 5px 8px; }"
+            "QPushButton:hover { background-color: #334155; border-color: 2.5%; }"
+            "QTableWidget { background-color: #1e293b; color: #f1f5f9; gridline-color: #334155; border: 2px solid #334155; }"
+            "QTableWidget::item:selected { background-color: %2; color: #ffffff; }"
             "QHeaderView::section { background-color: #0f172a; color: #e2e8f0; border: 1px solid #334155; padding: 4px; }"
-            "QScrollBar:horizontal { height: 14px; background: #0f172a; border-radius: 6px; }"
+            "QScrollBar:horizontal { height: 14px; background: #0f172a; border-radius: 7px; }"
             "QScrollBar::handle:horizontal { background: #475569; min-width: 40px; border-radius: 6px; }"
-            "QScrollBar::handle:horizontal:hover { background: #64748b; }"
+            "QScrollBar::handle:horizontal:hover { background: %3; }"
             "QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }"
             "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0px; }"
-          )
+          ).arg(ptBase).arg(accentHex).arg(accentHoverHex)
         : QString(
-            "QMainWindow, QWidget, QDialog, QMessageBox { background-color: #f4f6f9; color: #111827; }"
+            "QMainWindow, QWidget, QDialog, QMessageBox { font-family: 'Times New Roman'; font-size: %1pt; background-color: #f4f6f9; color: #111827; }"
             "QFrame#frameMenu { background-color: #ffffff; border-right: 1px solid #e2e8f0; }"
             "QFrame#frameContent, QFrame#frameCenter { background-color: #f4f6f9; }"
             "QGroupBox { background-color: #ffffff; color: #111827; border: 1px solid #cbd5e1; border-radius: 8px; margin-top: 8px; padding-top: 8px; }"
             "QLineEdit, QComboBox, QDateEdit, QDoubleSpinBox, QSpinBox, QTextEdit { background-color: #ffffff; color: #111827; border: 1px solid #cbd5e1; border-radius: 5px; padding: 4px 6px; }"
-            "QComboBox QAbstractItemView { background-color: #ffffff; color: #111827; selection-background-color: #dbeafe; selection-color: #1e3a8a; }"
+            "QLineEdit:focus, QComboBox:focus, QDateEdit:focus, QDoubleSpinBox:focus, QSpinBox:focus, QTextEdit:focus { border: 1px solid %2; }"
+            "QComboBox QAbstractItemView { background-color: #ffffff; color: #111827; selection-background-color: %4; selection-color: %5; }"
             "QPushButton { background-color: #ffffff; color: #111827; border: 1px solid #cbd5e1; border-radius: 6px; padding: 5px 8px; }"
-            "QPushButton:hover { background-color: #e2e8f0; }"
+            "QPushButton:hover { background-color: #e2e8f0; border-color: %2; }"
             "QTableWidget { background-color: #ffffff; color: #111827; gridline-color: #e2e8f0; border: 1px solid #cbd5e1; }"
+            "QTableWidget::item:selected { background-color: %4; color: %5; }"
             "QHeaderView::section { background-color: #f8fafc; color: #1e293b; border: 1px solid #cbd5e1; padding: 4px; }"
             "QScrollBar:horizontal { height: 14px; background: #f1f5f9; border-radius: 6px; }"
             "QScrollBar::handle:horizontal { background: #64748b; min-width: 40px; border-radius: 6px; }"
-            "QScrollBar::handle:horizontal:hover { background: #334155; }"
+            "QScrollBar::handle:horizontal:hover { background: %3; }"
             "QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background: transparent; }"
             "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width: 0px; }"
-          );
+          ).arg(ptBase).arg(accentHex).arg(accentHoverHex).arg(accentClairBg).arg(accentTexte);
+
+    const int tailleTitrePage = m_taillePolicePt + 6; // ex: 16pt si base = 10pt
+
+    const QString styleTitres = QString(
+        "QLabel#titrePage { font-size: %1pt; font-weight: bold; }"
+        "QGroupBox::title { font-size: %2pt; font-weight: bold; }"
+    ).arg(tailleTitrePage).arg(m_taillePolicePt + 2);
 
     if (qApp) {
-        qApp->setStyleSheet(qssApp);
+        qApp->setStyleSheet(qssApp + styleTitres);
     }
 
     if (m_accueilWidget) {
@@ -396,22 +448,22 @@ void MainWindow::appliquerTheme(bool sombre)
         if (auto *titre = m_accueilWidget->findChild<QLabel *>("accueilTitre")) {
             titre->setStyleSheet(
                 sombre
-                    ? "font-size: 22px; font-weight: bold; color: #f8fafc; border: none; background: transparent;"
-                    : "font-size: 22px; font-weight: bold; color: #111827; border: none; background: transparent;"
+                    ? QString("font-family: 'Times New Roman'; font-size: %1pt; font-weight: bold; color: #f8fafc; border: none; background: transparent;").arg(ptTitre)
+                    : QString("font-family: 'Times New Roman'; font-size: %1pt; font-weight: bold; color: #111827; border: none; background: transparent;").arg(ptTitre)
             );
         }
 
         if (auto *msg = m_accueilWidget->findChild<QLabel *>("accueilMessage")) {
             msg->setStyleSheet(
                 sombre
-                    ? "font-size: 13px; color: #cbd5e1; border: none; background: transparent;"
-                    : "font-size: 13px; color: #4b5563; border: none; background: transparent;"
+                    ? QString("font-family: 'Times New Roman'; font-size: %1pt; color: #cbd5e1; border: none; background: transparent;").arg(ptSousTitre)
+                    : QString("font-family: 'Times New Roman'; font-size: %1pt; color: #4b5563; border: none; background: transparent;").arg(ptSousTitre)
             );
         }
 
         for (QFrame *tuile : m_accueilWidget->findChildren<QFrame *>("accueilTuile")) {
-            const QString accent = tuile->property("accentColor").toString();
-            const QString bordureHaut = accent.isEmpty() ? "#2563eb" : accent;
+            const QString propAccent = tuile->property("accentColor").toString();
+            const QString bordureHaut = propAccent.isEmpty() ? accentHex : propAccent;
             tuile->setStyleSheet(
                 sombre
                     ? QString("QFrame#accueilTuile { background-color: #0f172a; border: 1px solid #334155; border-top: 3px solid %1; border-radius: 10px; padding: 10px; }").arg(bordureHaut)
@@ -422,31 +474,94 @@ void MainWindow::appliquerTheme(bool sombre)
         for (QLabel *lblTit : m_accueilWidget->findChildren<QLabel *>("accueilTuileTitre")) {
             lblTit->setStyleSheet(
                 sombre
-                    ? "font-size: 11px; color: #94a3b8; border: none; background: transparent;"
-                    : "font-size: 11px; color: #64748b; border: none; background: transparent;"
+                    ? QString("font-family: 'Times New Roman'; font-size: %1pt; color: #94a3b8; border: none; background: transparent;").arg(ptPetit)
+                    : QString("font-family: 'Times New Roman'; font-size: %1pt; color: #64748b; border: none; background: transparent;").arg(ptPetit)
             );
         }
 
         if (auto *astuce = m_accueilWidget->findChild<QLabel *>("accueilAstuce")) {
             astuce->setStyleSheet(
-                sombre
-                    ? "font-size: 12px; font-weight: 600; color: #93c5fd; background-color: #172554; padding: 9px 14px; border-radius: 8px; border: none;"
-                    : "font-size: 12px; font-weight: 600; color: #1e3a8a; background-color: #eff6ff; padding: 9px 14px; border-radius: 8px; border: none;"
+                QString("font-family: 'Times New Roman'; font-size: %1pt; font-weight: 600; color: %2; background-color: %3; padding: 9px 14px; border-radius: 8px; border: none;")
+                    .arg(ptPetit)
+                    .arg(accentTexte)
+                    .arg(accentClairBg)
             );
         }
     }
 
     if (m_parametreWidget) {
-           m_parametreWidget->appliquerTheme(sombre);
-       }
+        m_parametreWidget->appliquerTheme(sombre);
+    }
 
-       if (ui->pushBtnTheme) {
-           ui->pushBtnTheme->setToolTip(sombre ? "Passer au thème clair" : "Passer au thème sombre");
-       }
+    if (ui->pushBtnTheme) {
+        ui->pushBtnTheme->setToolTip(sombre ? "Passer au thème clair" : "Passer au thème sombre");
+    }
 }
 
 /************************************************************
- =============INITIALISER LA PAGE D'ACCUEILL ==========
+ ======== CHARGER LES PREFERENCES DE L'APPARENCE ======
+************************************************************/
+
+void MainWindow::chargerPreferencesApparence()
+{
+    QSettings settings("Ca$hfl00d", "Cashfl00dApp");
+    m_themeSombre   = settings.value("ui/themeSombre", false).toBool();
+    m_couleurAccent = settings.value("ui/couleurAccent", "#2563eb").toString();
+    m_taillePolicePt = qBound(10, settings.value("ui/taillePolicePt", 12).toInt(), 18);
+
+    if (!QColor::isValidColor(m_couleurAccent)) {
+        m_couleurAccent = "#2563eb";
+    }
+}
+
+/************************************************************
+ ======= SAUVEGARDER LES PREFERENCES DE L'APPARENCE ======
+************************************************************/
+
+void MainWindow::sauvegarderPreferencesApparence() const
+{
+    QSettings settings("Ca$hfl00d", "Cashfl00dApp");
+    settings.setValue("ui/themeSombre", m_themeSombre);
+    settings.setValue("ui/couleurAccent", m_couleurAccent);
+    settings.setValue("ui/taillePolicePt", m_taillePolicePt);
+}
+
+/************************************************************
+ ============= APPLIQUER UNE APPARENCE ==========
+************************************************************/
+
+void MainWindow::appliquerApparence()
+{
+    // 1. Police Times New Roman + taille choisie sur l'application
+    QFont policeApp("Times New Roman", m_taillePolicePt);
+    if (qApp) {
+        qApp->setFont(policeApp);
+    }
+    this->setFont(policeApp);
+
+    // 2. Thème clair/sombre + couleur d'accent + taille des titres
+    appliquerTheme(m_themeSombre);
+
+    // 3. Grand titre en haut de fenêtre (bien contrasté en clair et en sombre)
+    if (ui->label) {
+        const int tailleTitreHaut = m_taillePolicePt + 10;
+        const QString couleurTitreHaut = m_themeSombre ? "#f8fafc" : "#111827";
+        ui->label->setStyleSheet(
+                QString("QLabel { font-family: 'Times New Roman'; font-size: %1pt; font-weight: bold; font-style: italic; color: %2; background: transparent; }")
+                    .arg(tailleTitreHaut)
+                    .arg(couleurTitreHaut)
+         );
+    }
+
+    // 4. Menu latéral (garde ton alignement gauche/centre et tes couleurs)
+    mettreAJourMenuLateral();
+
+    // 5. Sauvegarde persistante
+    sauvegarderPreferencesApparence();
+}
+
+/************************************************************
+ ============= INITIALISER LA PAGE D'ACCUEILL ==========
 ************************************************************/
 
 void MainWindow::initialiserPageAccueil()
@@ -468,19 +583,19 @@ void MainWindow::initialiserPageAccueil()
         if (auto *lblComptes = m_accueilWidget->findChild<QLabel *>("statComptesVal")) {
             lblComptes->setText(QString::number(comptes.size()));
             lblComptes->setStyleSheet(
-                QString("font-size: 16px; font-weight: bold; color: %1; border: none; background: transparent;").arg(couleurNeutre)
+                QString("font-size: 18px; font-weight: bold; color: %1; border: none; background: transparent;").arg(couleurNeutre)
             );
         }
         if (auto *lblSolde = m_accueilWidget->findChild<QLabel *>("statSoldeVal")) {
             lblSolde->setText(QString::number(soldeGlobal, 'f', 2));
             lblSolde->setStyleSheet(
-                QString("font-size: 16px; font-weight: bold; color: %1; border: none; background: transparent;").arg(couleurSolde)
+                QString("font-size: 18px; font-weight: bold; color: %1; border: none; background: transparent;").arg(couleurSolde)
             );
         }
         if (auto *lblTrans = m_accueilWidget->findChild<QLabel *>("statTransactionsVal")) {
             lblTrans->setText(QString::number(operations.size()));
             lblTrans->setStyleSheet(
-                QString("font-size: 16px; font-weight: bold; color: %1; border: none; background: transparent;").arg(couleurNeutre)
+                QString("font-size: 18px; font-weight: bold; color: %1; border: none; background: transparent;").arg(couleurNeutre)
             );
         }
         actualiserStatsCategoriesEtBudgets(m_accueilWidget, couleurNeutre, "#dc2626");
@@ -523,8 +638,8 @@ void MainWindow::initialiserPageAccueil()
     labelTitre->setAlignment(Qt::AlignCenter);
     labelTitre->setStyleSheet(
         m_themeSombre
-            ? "font-size: 22px; font-weight: bold; color: #f8fafc; border: none; background: transparent;"
-            : "font-size: 22px; font-weight: bold; color: #111827; border: none; background: transparent;"
+            ? "font-size: 24px; font-weight: bold; color: #f8fafc; border: none; background: transparent;"
+            : "font-size: 24px; font-weight: bold; color: #111827; border: none; background: transparent;"
     );
 
     auto *labelMessage = new QLabel(
@@ -537,8 +652,8 @@ void MainWindow::initialiserPageAccueil()
     labelMessage->setWordWrap(true);
     labelMessage->setStyleSheet(
         m_themeSombre
-            ? "font-size: 13px; color: #cbd5e1; border: none; background: transparent;"
-            : "font-size: 13px; color: #4b5563; border: none; background: transparent;"
+            ? "font-size: 15px; color: #cbd5e1; border: none; background: transparent;"
+            : "font-size: 15px; color: #4b5563; border: none; background: transparent;"
     );
 
     auto *layoutStats = new QHBoxLayout();
@@ -563,15 +678,15 @@ void MainWindow::initialiserPageAccueil()
         lblVal->setObjectName(objectNameVal);
         lblVal->setAlignment(Qt::AlignCenter);
         lblVal->setStyleSheet(
-            QString("font-size: 16px; font-weight: bold; color: %1; border: none; background: transparent;").arg(couleurValeur)
+            QString("font-size: 18px; font-weight: bold; color: %1; border: none; background: transparent;").arg(couleurValeur)
         );
         auto *lblTit = new QLabel(titre, tuile);
         lblTit->setObjectName("accueilTuileTitre");
         lblTit->setAlignment(Qt::AlignCenter);
         lblTit->setStyleSheet(
             m_themeSombre
-                ? "font-size: 11px; color: #94a3b8; border: none; background: transparent;"
-                : "font-size: 11px; color: #64748b; border: none; background: transparent;"
+                ? "font-size: 13px; color: #94a3b8; border: none; background: transparent;"
+                : "font-size: 13px; color: #64748b; border: none; background: transparent;"
         );
         lay->addWidget(lblVal);
         lay->addWidget(lblTit);
@@ -591,8 +706,8 @@ void MainWindow::initialiserPageAccueil()
     labelAnimationStatut->setWordWrap(true);
     labelAnimationStatut->setStyleSheet(
         m_themeSombre
-            ? "font-size: 12px; font-weight: 600; color: #93c5fd; background-color: #172554; padding: 9px 14px; border-radius: 8px; border: none;"
-            : "font-size: 12px; font-weight: 600; color: #1e3a8a; background-color: #eff6ff; padding: 9px 14px; border-radius: 8px; border: none;"
+            ? "font-size: 14px; font-weight: 600; color: #93c5fd; background-color: #172554; padding: 9px 14px; border-radius: 8px; border: none;"
+            : "font-size: 14px; font-weight: 600; color: #1e3a8a; background-color: #eff6ff; padding: 9px 14px; border-radius: 8px; border: none;"
     );
 
     auto *btnToggleGraphe = new QPushButton("📈 Afficher / masquer le graphe des dépenses", carteBienvenue);
@@ -790,8 +905,8 @@ void MainWindow::actualiserStatsCategoriesEtBudgets(QWidget *conteneurAccueil,
         lblTit->setAlignment(Qt::AlignCenter);
         lblTit->setStyleSheet(
             m_themeSombre
-                ? "font-size: 11px; color: #94a3b8; border: none; background: transparent;"
-                : "font-size: 11px; color: #64748b; border: none; background: transparent;"
+                ? "font-size: 13px; color: #94a3b8; border: none; background: transparent;"
+                : "font-size: 13px; color: #64748b; border: none; background: transparent;"
         );
 
         lay->addWidget(lblVal);
@@ -826,6 +941,31 @@ void MainWindow::rafraichirToutesLesPages()
     if (m_budgetWidget)      m_budgetWidget->rafraichirBudgets();
     initialiserPageAccueil();
     afficherPagePrincipale(PageAccueil);
+}
+
+/************************************************************
+ ============= BASCULER LE ZOOM ==========
+************************************************************/
+
+void MainWindow::basculerZoom()
+{
+    if (m_taillePolicePt < 12) {
+        m_taillePolicePt = 12;
+    } else if (m_taillePolicePt < 14) {
+        m_taillePolicePt = 14;
+    } else {
+        m_taillePolicePt = 10;
+    }
+
+    appliquerApparence();
+
+    if (statusBar()) {
+        const int pourcentage = (m_taillePolicePt * 100) / 10;
+        statusBar()->showMessage(
+            QString("Zoom : %1% (%2 pt)").arg(pourcentage).arg(m_taillePolicePt),
+            2500
+        );
+    }
 }
 
 MainWindow::~MainWindow()

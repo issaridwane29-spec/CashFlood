@@ -25,6 +25,7 @@
 #include <QStringList>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <QApplication>
 
 namespace {
 
@@ -48,14 +49,14 @@ QString dossierParDefaut()
     const QString home = QDir::homePath();   // ex. C:/Users/Daniel
 
     QStringList candidats;
-    candidats << QDir(home).filePath("Downloads")      // Téléchargements local
-              << QDir(home).filePath("Téléchargements")
-              << QDir(home).filePath("Documents")      // Documents local, pas celui d'OneDrive
-              << QDir(home).filePath("Desktop")
-              << QDir(home).filePath("Bureau")
-              << QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)
-              << QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
-              << home;
+        candidats << QDir(home).filePath("Downloads")      // Téléchargements local
+                  << QDir(home).filePath("Téléchargements")
+                  << QDir(home).filePath("Documents")       // Documents local (hors OneDrive)
+                  << QDir(home).filePath("Desktop")
+                  << QDir(home).filePath("Bureau")
+                  << QStandardPaths::writableLocation(QStandardPaths::DownloadLocation)
+                  << QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation)
+                  << home;
 
     for (const QString &c : candidats) {
         if (dossierUtilisable(c))
@@ -137,10 +138,10 @@ protected:
         QPainter p(this);
         p.setRenderHint(QPainter::Antialiasing);
 
-        const QColor fond   = m_sombre ? QColor("#1e293b") : QColor("#ffffff");
-        const QColor bord   = m_sombre ? QColor("#334155") : QColor("#d8dee6");
-        const QColor texte  = m_sombre ? QColor("#f8fafc") : QColor("#111827");
-        const QColor accent = QColor("#2563eb");
+        const QColor fond   = m_sombre ? QColor(30, 41, 59)   : QColor(255, 255, 255);
+        const QColor bord   = m_sombre ? QColor(51, 65, 85)   : QColor(216, 222, 230);
+        const QColor texte  = m_sombre ? QColor(248, 250, 252) : QColor(17, 24, 39);
+        const QColor accent = QColor(37, 99, 235); // #2563eb
 
         // Carte arrondie
         p.setPen(QPen(bord, 1));
@@ -237,6 +238,19 @@ void ParametreWidget::construireInterface()
     layoutPrincipal->addLayout(centrage);
     layoutPrincipal->addStretch(1);
 
+    const int tailleBase = (QApplication::font().pointSize() > 0)
+        ? QApplication::font().pointSize()
+        : 10;
+
+    const QString styleParametres = QString(
+        "QWidget#carteParametres QPushButton { font-size: %1pt; min-height: %2px; padding: 8px 14px; }"
+        "QWidget#carteParametres QLabel { font-size: %1pt; }"
+        "QWidget#carteParametres QLabel#titreParametres { font-size: %3pt; font-weight: bold; }"
+    ).arg(tailleBase)
+     .arg(tailleBase * 3 + 6)
+     .arg(tailleBase + 6);
+
+    carte->setStyleSheet(styleParametres);
     appliquerTheme(m_sombre);
 }
 
