@@ -25,6 +25,7 @@ public slots:
 
 signals:
     void comptesModifies();
+    void virementEffectue();
 
 private slots:
     void onNouveauCompte();
@@ -32,6 +33,7 @@ private slots:
     void onSupprimerCompte();
     void onMonterCompte();
     void onDescendreCompte();
+    void onVirementCompte();
 
 private:
     int idCompteSelectionne(int *ligneCourante = nullptr) const;

@@ -249,6 +249,22 @@
        </property>
       </widget>
      </item>
+     <item>
+      <widget class="QPushButton" name="pushBtnVirement">
+       <property name="font">
+        <font>
+         <family>Times New Roman</family>
+         <pointsize>14</pointsize>
+         <weight>75</weight>
+         <italic>true</italic>
+         <bold>true</bold>
+        </font>
+       </property>
+       <property name="text">
+        <string>🔁 Effectuez Un Virement</string>
+       </property>
+      </widget>
+     </item>
     </layout>
    </item>
   </layout>

@@ -25,6 +25,7 @@ SOURCES += \
     compteservice.cpp \
     databasemanager.cpp \
     graphedepenseswidget.cpp \
+    historiquevirementsdialog.cpp \
     main.cpp \
     mainwindow.cpp \
     operation.cpp \
@@ -36,7 +37,9 @@ SOURCES += \
     serviceimportexport.cpp \
     transactiondialog.cpp \
     transactionwidget.cpp \
-    validateur.cpp
+    validateur.cpp \
+    virementdialog.cpp \
+    virementservice.cpp
 
 HEADERS += \
     aboutdialog.h \
@@ -54,6 +57,7 @@ HEADERS += \
     compteservice.h \
     databasemanager.h \
     graphedepenseswidget.h \
+    historiquevirementsdialog.h \
     mainwindow.h \
     operation.h \
     operationdao.h \
@@ -64,17 +68,21 @@ HEADERS += \
     serviceimportexport.h \
     transactiondialog.h \
     transactionwidget.h \
-    validateur.h
+    validateur.h \
+    virementdialog.h \
+    virementservice.h
 
 FORMS += \
     budgetdialog.ui \
     budgetwidget.ui \
     categoriewidget.ui \
+    historiquevirementsdialog.ui \
     mainwindow.ui \
     comptewidget.ui \
     comptedialog.ui \
     transactiondialog.ui \
-    transactionwidget.ui
+    transactionwidget.ui \
+    virementdialog.ui
 # Default rules for deployment.
 qnx: target.path = /tmp/$${TARGET}/bin
 else: unix:!android: target.path = /opt/$${TARGET}/bin
