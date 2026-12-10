@@ -9,6 +9,7 @@
 #include <QTableWidgetItem>
 #include <QColor>
 #include <QBrush>
+#include "virementdialog.h"
 
 CompteWidget::CompteWidget(QWidget *parent) :
     QWidget(parent),
@@ -25,6 +26,7 @@ CompteWidget::CompteWidget(QWidget *parent) :
     connect(ui->pushButtonDelete, &QPushButton::clicked, this, &CompteWidget::onSupprimerCompte);
     connect(ui->pushBtnMonter, &QPushButton::clicked, this, &CompteWidget::onMonterCompte);
     connect(ui->pushBtnDescendre, &QPushButton::clicked, this, &CompteWidget::onDescendreCompte);
+    connect(ui->pushBtnVirement, &QPushButton::clicked, this, &CompteWidget::onVirementCompte);
 }
 
 CompteWidget::~CompteWidget()
@@ -272,4 +274,21 @@ void CompteWidget::onDescendreCompte()
     }
     rafraichirComptes();
     ui->tableGestionCompte->selectRow(row + 1);
+}
+
+void CompteWidget::onVirementCompte()
+{
+    if (!m_compteDao) {
+        return;
+    }
+
+    const int idSourceSelectionne = idCompteSelectionne();
+
+    VirementDialog dlg(this);
+    dlg.chargerComptes(idSourceSelectionne);
+
+    if (dlg.exec() == QDialog::Accepted) {
+        rafraichirComptes();
+        emit virementEffectue();
+    }
 }

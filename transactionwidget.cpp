@@ -2,6 +2,7 @@
 #include "ui_transactionwidget.h"
 #include "transactiondialog.h"
 #include "validateur.h"
+#include "historiquevirementsdialog.h"
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QCheckBox>
@@ -78,6 +79,8 @@ TransactionWidget::TransactionWidget(QWidget *parent) :
             this, &TransactionWidget::rafraichirTransactions);
     connect(ui->dateDebut, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
     connect(ui->dateFin, &QDateEdit::dateChanged, this, &TransactionWidget::rafraichirTransactions);
+    connect(ui->pushBtnConsult, &QPushButton::clicked,
+            this, &TransactionWidget::onConsulterVirements);
 }
 
 TransactionWidget::~TransactionWidget()
@@ -351,4 +354,19 @@ void TransactionWidget::rechargerTout()
 {
     rechargerFiltresCombos();
     rafraichirTransactions();
+}
+
+void TransactionWidget::onConsulterVirements()
+{
+    if (!m_operationDao || !m_compteDao) {
+        return;
+    }
+
+    const QList<Operation> operations = m_operationDao->lister();
+    const QList<Compte> comptes = m_compteDao->lister();
+
+    auto *vueVirements = new HistoriqueVirementsDialog(operations, comptes, nullptr);
+    vueVirements->show();
+    vueVirements->raise();
+    vueVirements->activateWindow();
 }

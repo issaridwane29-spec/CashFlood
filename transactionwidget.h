@@ -34,7 +34,7 @@ signals:
 private slots:
     void onAjouterTransaction();
     void onReinitialiserFiltres();
-
+    void onConsulterVirements();
 
 private:
     void rechargerFiltresCombos();

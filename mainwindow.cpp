@@ -32,6 +32,15 @@ MainWindow::MainWindow(QWidget *parent)
     initialiserNavigationPrincipale();
     mettreAJourMenuLateral();
     initialiserEcranDemarrage();
+
+    if (m_compteWidget) {
+            connect(m_compteWidget, &CompteWidget::virementEffectue, this, [this]() {
+                if (m_transactionWidget) {
+                    m_transactionWidget->rafraichirTransactions();
+                }
+                initialiserPageAccueil();
+            });
+        }
 }
 
 void MainWindow::configurerTableauTransactions()
@@ -274,7 +283,7 @@ void MainWindow::mettreAJourMenuLateral()
         { ui->pushBtnTransaction, "📈", "Transactions", "Transactions" },
         { ui->pushBtnCategorie,   "🧱", "Catégories",   "Catégories" },
         { ui->pushBtnBudget,      "💰", "Budgets",      "Budgets" },
-        { ui->pushBtnTheme,       "💡", "Thème",        "Thème clair / sombre" },
+        { ui->pushBtnTheme,       "🔅", "Thème",        "Thème clair / sombre" },
         { ui->pushBtnSeeting,     "⚙️", "Paramètres",   "Paramètres" },
         { ui->pushBtnZoom,        "🔍", "Zoom",         "Ajuster la taille du texte (100% / 120% / 140%)" }
     };
