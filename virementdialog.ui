@@ -37,7 +37,7 @@
     <set>QDialogButtonBox::Cancel|QDialogButtonBox::Ok</set>
    </property>
   </widget>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>10</x>
@@ -62,7 +62,7 @@
          </font>
         </property>
         <property name="text">
-         <string>Compte Sourçe :</string>
+         <string>Compte Source :</string>
         </property>
        </widget>
       </item>
@@ -198,13 +198,13 @@
     </item>
    </layout>
   </widget>
-  <widget class="QWidget" name="">
+  <widget class="QWidget" name="layoutWidget">
    <property name="geometry">
     <rect>
      <x>40</x>
      <y>20</y>
-     <width>244</width>
-     <height>30</height>
+     <width>318</width>
+     <height>38</height>
     </rect>
    </property>
    <layout class="QHBoxLayout" name="horizontalLayout_2">
