@@ -69,7 +69,7 @@
            </font>
           </property>
           <property name="text">
-           <string>Rénitialiser</string>
+           <string>Réinitialiser</string>
           </property>
          </widget>
         </item>
@@ -112,7 +112,7 @@
         </column>
         <column>
          <property name="text">
-          <string>Compte Sourçe</string>
+          <string>Compte Source</string>
          </property>
          <property name="font">
           <font>
